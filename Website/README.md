@@ -24,7 +24,8 @@ npm install
 npm run dev          # http://localhost:4321, using sample content
 ```
 
-To use real content, copy `.env.example` to `.env` and set `SANITY_PROJECT_ID`.
+To use real content from Sanity, copy `.env.example` to `.env` (it already
+has the project ID). Without a `.env`, the site uses the sample content.
 
 | Command | Does |
 |---|---|
@@ -41,9 +42,10 @@ robots.txt.
 
 ## Run the Studio locally
 
-1. Create a project at sanity.io (Free plan). Note the **project ID**.
-2. In the Sanity project settings, under **API → CORS origins**, add
-   `http://localhost:3333`.
+1. The Sanity project is `lv0qeqfu` (Free plan, dataset `production`). The
+   project ID is not secret and is already the default in the Studio config.
+2. In the Sanity project settings (sanity.io/manage), under **API → CORS
+   origins**, add `http://localhost:3333` with credentials allowed.
 3. Configure and start:
 
    ```sh

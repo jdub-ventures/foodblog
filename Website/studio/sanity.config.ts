@@ -6,7 +6,7 @@ import {isEditor} from './editors'
 import {RequestChangesAction, SubmitForReviewAction} from './actions/reviewActions'
 import {structure} from './structure'
 
-const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'your-project-id'
+const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'lv0qeqfu'
 const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
 
 // Actions only the editor sees on recipes.
