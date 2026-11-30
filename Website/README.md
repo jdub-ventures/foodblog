@@ -13,7 +13,8 @@ content in `site/src/data/sample.ts`.
 
 ## Requirements
 
-- Node.js 22.12 or newer
+- Node.js 22.12 or newer. The repo has an `.nvmrc`, so with nvm just run
+  `nvm use` in the project folder.
 - A free Sanity account and project (for the Studio)
 
 ## Run the site locally
