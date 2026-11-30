@@ -1,0 +1,23 @@
+{
+  "name": "foodblog-site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:all": "astro build && vitest run"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@sanity/client": "^8.17.0",
+    "@sanity/image-url": "^2.2.0",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

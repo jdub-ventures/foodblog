@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro'
+import Img from '../components/Img.astro'
+import RecipeTile from '../components/RecipeTile.astro'
+import {getCategories, getHomeCollections, getRecipes, getSettings} from '../lib/content'
+import {formatMinutes, totalMinutes} from '../lib/recipe'
+
+const settings = await getSettings()
+const recipes = await getRecipes()
+const categories = await getCategories()
+const collections = await getHomeCollections()
+const featured = (settings.featuredRecipes?.length ? settings.featuredRecipes : recipes).slice(0, 3)
+const [lead, ...moreFeatured] = featured
+const recent = recipes.slice(0, 6)
+const author = settings.aboutAuthor
+---
+<Base>
+  <section class="intro wrap">
+    <h1>{settings.title}</h1>
+    <p class="tagline">{settings.tagline}</p>
+    {settings.homeIntro && <p class="muted prose">{settings.homeIntro}</p>}
+    <form action="/recipes/" method="get" role="search" class="home-search">
+      <label for="home-q" class="visually-hidden">Search recipes</label>
+      <input id="home-q" type="search" name="q" placeholder="Search by recipe or ingredient" />
+      <button class="btn" type="submit">Search</button>
+    </form>
+  </section>
+
+  {lead && (
+    <section class="wrap featured" aria-labelledby="featured-title">
+      <h2 id="featured-title" class="visually-hidden">Featured recipes</h2>
+      <a class="feature-lead" href={`/recipes/${lead.slug}/`}>
+        <Img photo={lead.heroImage} eager aspect={16 / 9} sizes="(min-width: 1180px) 1116px, 100vw" />
+        <div class="feature-text">
+          <p class="eyebrow">Featured</p>
+          <h3>{lead.title}</h3>
+          <p class="muted">{lead.description}</p>
+          {totalMinutes(lead) && <p class="muted small">⏱ {formatMinutes(totalMinutes(lead))}</p>}
+        </div>
+      </a>
+      {moreFeatured.length > 0 && <div class="grid">{moreFeatured.map((r) => <RecipeTile recipe={r} />)}</div>}
+    </section>
+  )}
+
+  {categories.length > 0 && (
+    <section class="wrap section" aria-labelledby="cat-title">
+      <h2 id="cat-title">Browse by category</h2>
+      <ul class="cats" role="list">
+        {categories.map((c) => <li><a class="cat" href={`/recipes/?category=${c.slug}`}>{c.title}</a></li>)}
+      </ul>
+    </section>
+  )}
+
+  <section class="wrap section" aria-labelledby="recent-title">
+    <div class="section-head">
+      <h2 id="recent-title">Recently published</h2>
+      <a href="/recipes/">All recipes →</a>
+    </div>
+    <div class="grid">{recent.map((r) => <RecipeTile recipe={r} />)}</div>
+  </section>
+
+  {collections.map((col) => (
+    <section class="collection section" aria-labelledby={`col-${col.slug}`}>
+      <div class="wrap">
+        <p class="eyebrow">Collection</p>
+        <h2 id={`col-${col.slug}`}>{col.title}</h2>
+        {col.description && <p class="muted prose">{col.description}</p>}
+        <div class="grid">{col.recipes.map((r) => <RecipeTile recipe={r} />)}</div>
+      </div>
+    </section>
+  ))}
+
+  {author && (
+    <section class="wrap section author" aria-labelledby="author-title">
+      {author.photo && <div class="author-photo"><Img photo={author.photo} aspect={1} sizes="200px" /></div>}
+      <div>
+        <h2 id="author-title">Hi, I'm {author.name}</h2>
+        {author.shortBio && <p class="prose">{author.shortBio}</p>}
+        <a href="/about/">More about us →</a>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .intro { padding-block: clamp(2.5rem, 7vw, 5rem) 2rem; text-align: center; }
+  .intro .prose { margin-inline: auto; }
+  .tagline { font-family: var(--font-display); font-size: clamp(1.15rem, 2.5vw, 1.5rem); color: var(--ink-soft); }
+  .home-search { display: flex; gap: 0.5rem; max-width: 520px; margin: 1.5rem auto 0; }
+  .featured { display: grid; gap: 1.5rem; }
+  .feature-lead { display: grid; color: inherit; text-decoration: none; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .feature-lead:hover h3 { color: var(--accent); }
+  .feature-text { padding: 1.25rem 1.5rem 1.5rem; }
+  .feature-text h3 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+  @media (min-width: 900px) {
+    .feature-lead { grid-template-columns: 3fr 2fr; align-items: center; }
+    .feature-lead :global(img) { height: 100%; }
+    .feature-text { padding: 2rem; }
+  }
+  .small { font-size: 0.9rem; }
+  .cats { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .cat { display: inline-block; padding: 0.7rem 1.2rem; border: 1.5px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; background: var(--surface); font-weight: 500; }
+  .cat:hover { border-color: var(--accent); color: var(--accent); }
+  .collection { background: var(--surface-alt); }
+  .author { display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; }
+  .author-photo { width: 160px; }
+  .author-photo :global(img) { border-radius: 50%; }
+</style>

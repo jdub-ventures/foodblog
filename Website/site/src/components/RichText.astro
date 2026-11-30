@@ -1,0 +1,63 @@
+---
+// Minimal Portable Text renderer: paragraphs, h3, quotes, bullet/numbered lists,
+// bold/italic/links, and inline images.
+import type {RichText} from '../lib/types'
+import Img from './Img.astro'
+
+interface Props { value?: RichText }
+const blocks = Astro.props.value ?? []
+
+type Span = {text: string; marks?: string[]}
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+function spans(block: any): string {
+  const defs = Object.fromEntries((block.markDefs ?? []).map((d: any) => [d._key, d]))
+  return (block.children ?? [])
+    .map((c: Span) => {
+      let html = esc(c.text ?? '').replace(/\n/g, '<br>')
+      for (const m of c.marks ?? []) {
+        if (m === 'strong') html = `<strong>${html}</strong>`
+        else if (m === 'em') html = `<em>${html}</em>`
+        else if (defs[m]?._type === 'link' && /^(https?:|mailto:|\/)/.test(defs[m].href ?? '')) html = `<a href="${esc(defs[m].href)}">${html}</a>`
+      }
+      return html
+    })
+    .join('')
+}
+
+// Group consecutive list items into lists.
+type Node = {kind: 'block'; block: any} | {kind: 'list'; tag: 'ul' | 'ol'; items: any[]} | {kind: 'image'; block: any}
+const nodes: Node[] = []
+for (const b of blocks) {
+  if (b._type === 'image') { nodes.push({kind: 'image', block: b}); continue }
+  if (b._type !== 'block') continue
+  if (b.listItem) {
+    const tag = b.listItem === 'number' ? 'ol' : 'ul'
+    const last = nodes[nodes.length - 1]
+    if (last?.kind === 'list' && last.tag === tag) last.items.push(b)
+    else nodes.push({kind: 'list', tag, items: [b]})
+  } else nodes.push({kind: 'block', block: b})
+}
+---
+{nodes.map((n) => {
+  if (n.kind === 'image') return (
+    <figure class="rt-figure">
+      <Img photo={n.block} sizes="(min-width: 760px) 680px, 100vw" />
+      {n.block.caption && <figcaption class="muted">{n.block.caption}</figcaption>}
+    </figure>
+  )
+  if (n.kind === 'list') {
+    const Tag = n.tag
+    return <Tag>{n.items.map((i) => <li set:html={spans(i)} />)}</Tag>
+  }
+  const style = n.block.style
+  if (style === 'h3') return <h3 set:html={spans(n.block)} />
+  if (style === 'blockquote') return <blockquote set:html={spans(n.block)} />
+  return <p set:html={spans(n.block)} />
+})}
+
+<style>
+  .rt-figure { margin: 1.5rem 0; }
+  .rt-figure :global(img) { border-radius: var(--radius); }
+  figcaption { font-size: 0.9rem; margin-top: 0.4rem; }
+  blockquote { margin: 1.5rem 0; padding-left: 1rem; border-left: 3px solid var(--accent); font-style: italic; }
+</style>

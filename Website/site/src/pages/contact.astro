@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro'
+import Breadcrumbs from '../components/Breadcrumbs.astro'
+import {getSettings} from '../lib/content'
+
+const settings = await getSettings()
+const email = settings.contactEmail
+---
+<Base title="Contact" description={`Get in touch with ${settings.title}.`}>
+  <div class="wrap section prose">
+    <Breadcrumbs items={[{label: 'Home', href: '/'}, {label: 'Contact'}]} />
+    <h1>Contact</h1>
+    <p>Questions about a recipe, ideas, or just want to say hello? We'd love to hear from you.</p>
+    {email
+      ? <p class="email"><a class="btn" href={`mailto:${email}`}>Email {email}</a></p>
+      : <p class="placeholder-note">[Placeholder: add a public contact email in Site settings.]</p>}
+    <!-- Future: a contact form (e.g. a form service) can replace the email link without a server. -->
+  </div>
+</Base>
+
+<style>
+  .email { margin-top: 1.5rem; }
+</style>

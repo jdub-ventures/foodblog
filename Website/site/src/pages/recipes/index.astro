@@ -1,0 +1,142 @@
+---
+import Base from '../../layouts/Base.astro'
+import Breadcrumbs from '../../components/Breadcrumbs.astro'
+import RecipeTile from '../../components/RecipeTile.astro'
+import {getCategories, getRecipes} from '../../lib/content'
+import {dietaryLabel, titleCase} from '../../lib/recipe'
+
+const recipes = await getRecipes()
+const categories = await getCategories()
+const uniq = (xs: (string | undefined)[]) => [...new Set(xs.filter(Boolean) as string[])].sort()
+const cuisines = uniq(recipes.map((r) => r.cuisine))
+const diets = uniq(recipes.flatMap((r) => r.dietary ?? []))
+const meals = uniq(recipes.flatMap((r) => r.mealTypes ?? []))
+const usedCategories = categories.filter((c) => recipes.some((r) => r.categories?.some((rc) => rc.slug === c.slug)))
+
+const searchText = (r: (typeof recipes)[number]) =>
+  [r.title, r.description, r.cuisine, ...(r.tags ?? []), ...(r.ingredientNames ?? []), ...(r.categories ?? []).map((c) => c.title)]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+---
+<Base title="Recipes" description="Browse and search every recipe by category, ingredient, cuisine, diet and meal type.">
+  <div class="wrap section">
+    <Breadcrumbs items={[{label: 'Home', href: '/'}, {label: 'Recipes'}]} />
+    <h1>Recipes</h1>
+
+    <form class="filters" role="search" data-filters>
+      <div class="field field--q">
+        <label for="q">Search by name or ingredient</label>
+        <input id="q" name="q" type="search" placeholder="e.g. tomato, oats, soup" />
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">All</option>
+          {usedCategories.map((c) => <option value={c.slug}>{c.title}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="cuisine">Cuisine</label>
+        <select id="cuisine" name="cuisine">
+          <option value="">All</option>
+          {cuisines.map((c) => <option value={c}>{c}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="diet">Dietary</label>
+        <select id="diet" name="diet">
+          <option value="">All</option>
+          {diets.map((d) => <option value={d}>{dietaryLabel(d)}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="meal">Meal</label>
+        <select id="meal" name="meal">
+          <option value="">All</option>
+          {meals.map((m) => <option value={m}>{titleCase(m)}</option>)}
+        </select>
+      </div>
+      <noscript><button class="btn" type="submit">Filter</button></noscript>
+    </form>
+
+    <p class="muted" aria-live="polite" data-count>{recipes.length} recipes</p>
+
+    <ul class="grid results" role="list">
+      {recipes.map((r) => (
+        <li
+          data-recipe
+          data-text={searchText(r)}
+          data-category={(r.categories ?? []).map((c) => c.slug).join(' ')}
+          data-cuisine={r.cuisine ?? ''}
+          data-diet={(r.dietary ?? []).join(' ')}
+          data-meal={(r.mealTypes ?? []).join(' ')}
+        >
+          <RecipeTile recipe={r} headingLevel="h2" />
+        </li>
+      ))}
+    </ul>
+    <p class="empty" data-empty hidden>No recipes match those filters. <button type="button" class="linkish" data-reset>Clear filters</button></p>
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]')!
+  const items = [...document.querySelectorAll<HTMLElement>('[data-recipe]')]
+  const count = document.querySelector<HTMLElement>('[data-count]')!
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!
+  const keys = ['q', 'category', 'cuisine', 'diet', 'meal'] as const
+
+  // Load filters from the URL (e.g. links from recipe tags or the header search).
+  const params = new URLSearchParams(location.search)
+  for (const k of keys) {
+    const el = form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement | null
+    const v = params.get(k)
+    if (el && v) {
+      if (el instanceof HTMLSelectElement && ![...el.options].some((o) => o.value === v)) continue
+      el.value = v
+    }
+  }
+
+  const has = (list: string | undefined, v: string) => (list ?? '').split(' ').includes(v)
+
+  function apply() {
+    const data = new FormData(form)
+    const get = (k: string) => String(data.get(k) ?? '').trim()
+    const words = get('q').toLowerCase().split(/\s+/).filter(Boolean)
+    let shown = 0
+    for (const li of items) {
+      const d = li.dataset
+      const ok =
+        words.every((w) => d.text!.includes(w)) &&
+        (!get('category') || has(d.category, get('category'))) &&
+        (!get('cuisine') || d.cuisine === get('cuisine')) &&
+        (!get('diet') || has(d.diet, get('diet'))) &&
+        (!get('meal') || has(d.meal, get('meal')))
+      li.hidden = !ok
+      if (ok) shown++
+    }
+    count.textContent = `${shown} ${shown === 1 ? 'recipe' : 'recipes'}`
+    empty.hidden = shown > 0
+
+    const next = new URLSearchParams()
+    for (const k of keys) if (get(k)) next.set(k, get(k))
+    history.replaceState(null, '', next.size ? `?${next}` : location.pathname)
+  }
+
+  form.addEventListener('input', apply)
+  form.addEventListener('submit', (e) => { e.preventDefault(); apply() })
+  document.querySelector('[data-reset]')?.addEventListener('click', () => { form.reset(); apply() })
+  apply()
+</script>
+
+<style>
+  .filters { display: grid; gap: 0.75rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); margin: 1rem 0 1.5rem; }
+  .field--q { grid-column: 1 / -1; }
+  @media (min-width: 860px) { .field--q { grid-column: span 2; } }
+  .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .results { list-style: none; padding: 0; margin: 0; }
+  .results li[hidden] { display: none; }
+  .empty { padding: 2rem 0; }
+  .linkish { background: none; border: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; padding: 0; }
+</style>

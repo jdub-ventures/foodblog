@@ -1,0 +1,31 @@
+---
+interface Props { items: {label: string; href?: string}[] }
+const {items} = Astro.props
+---
+<nav aria-label="Breadcrumb" class="crumbs">
+  <ol>
+    {items.map((item, i) => (
+      <li>
+        {item.href && i < items.length - 1
+          ? <a href={item.href}>{item.label}</a>
+          : <span aria-current="page">{item.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: item.label,
+    ...(item.href && {item: new URL(item.href, Astro.site).href}),
+  })),
+})} />
+
+<style>
+  .crumbs ol { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem; font-size: 0.9rem; color: var(--ink-soft); }
+  .crumbs li + li::before { content: '/'; margin-right: 0.35rem; color: var(--line); }
+  .crumbs a { color: var(--ink-soft); }
+</style>

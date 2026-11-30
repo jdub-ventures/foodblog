@@ -1,0 +1,199 @@
+---
+// The structured, interactive recipe card. Works without JavaScript (shows 1x);
+// with JS it adds scaling, cook mode and printing.
+import type {Recipe} from '../lib/types'
+import {dietaryLabel, formatMinutes, scaledAmount, titleCase, totalMinutes} from '../lib/recipe'
+import Img from './Img.astro'
+
+interface Props { recipe: Recipe }
+const {recipe: r} = Astro.props
+const total = totalMinutes(r)
+const n = r.nutrition
+const nutritionRows = n?.source
+  ? ([
+      ['Calories', n.calories, ''],
+      ['Protein', n.protein, ' g'],
+      ['Fat', n.fat, ' g'],
+      ['Carbohydrates', n.carbohydrates, ' g'],
+      ['Fiber', n.fiber, ' g'],
+      ['Sugar', n.sugar, ' g'],
+      ['Sodium', n.sodium, ' mg'],
+    ] as const).filter(([, v]) => typeof v === 'number')
+  : []
+let idx = 0
+---
+<section id="recipe" class="card" aria-labelledby="card-title" data-recipe-card data-servings={r.servings}>
+  <div class="card-head">
+    <div>
+      <p class="eyebrow">Recipe</p>
+      <h2 id="card-title">{r.title}</h2>
+      <p class="muted">{r.description}</p>
+      <p class="muted byline">By {r.author.name}</p>
+    </div>
+    <div class="card-thumb"><Img photo={r.heroImage} aspect={1} sizes="160px" /></div>
+  </div>
+
+  <dl class="facts">
+    {r.prepMinutes ? <div><dt>Prep</dt><dd>{formatMinutes(r.prepMinutes)}</dd></div> : null}
+    {r.cookMinutes ? <div><dt>Cook</dt><dd>{formatMinutes(r.cookMinutes)}</dd></div> : null}
+    {total ? <div><dt>Total</dt><dd>{formatMinutes(total)}</dd></div> : null}
+    <div><dt>Servings</dt><dd><span data-servings-out>{r.servings}</span>{r.yield && <span class="muted"> · {r.yield}</span>}</dd></div>
+  </dl>
+
+  <div class="tools no-print" data-js-only hidden>
+    <div class="scale" role="group" aria-label="Scale recipe">
+      {[1, 2, 3].map((f) => (
+        <button type="button" class="btn btn--ghost btn-sm" data-scale={f} aria-pressed={f === 1 ? 'true' : 'false'}>{f}x</button>
+      ))}
+    </div>
+    <label class="cookmode" data-cookmode-wrap>
+      <input type="checkbox" data-cookmode />
+      <span>Cook mode <span class="muted small">(keep screen awake)</span></span>
+    </label>
+    <button type="button" class="btn btn--ghost btn-sm" data-print>Print</button>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-scale-status></p>
+
+  <div class="card-cols">
+    <div>
+      <h3>Ingredients</h3>
+      {r.ingredientGroups.map((g) => (
+        <div class="ing-group">
+          {g.title && <h4>{g.title}</h4>}
+          <ul class="ingredients">
+            {g.items.map((ing) => {
+              const id = `ing-${idx++}`
+              return (
+                <li>
+                  <input type="checkbox" id={id} class="no-print" />
+                  <label for={id}>
+                    {ing.quantity != null && (
+                      <strong class="amount" data-qty={ing.quantity} data-qty-max={ing.quantityMax}>{scaledAmount(ing, 1)}</strong>
+                    )}
+                    {ing.unit && <> {ing.unit}</>} {ing.name}
+                    {ing.note && <span class="muted">, {ing.note}</span>}
+                  </label>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <div>
+      <h3>Instructions</h3>
+      <ol class="steps">
+        {r.steps.map((s, i) => (
+          <li id={`step-${i + 1}`}>
+            <p>{s.text}</p>
+            {s.image && <Img photo={s.image} sizes="(min-width: 900px) 420px, 100vw" class="step-img no-print" />}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+
+  {nutritionRows.length > 0 && (
+    <div class="nutrition">
+      <h3>Nutrition <span class="muted small">(per serving{n?.servingSize ? `, ${n.servingSize}` : ''})</span></h3>
+      <dl>{nutritionRows.map(([k, v, u]) => <div><dt>{k}</dt><dd>{v}{u}</dd></div>)}</dl>
+      <p class="muted small">Calculated with {n?.source}. Values are estimates.</p>
+    </div>
+  )}
+
+  <div class="meta">
+    {r.categories?.map((c) => <a class="chip" href={`/recipes/?category=${c.slug}`}>{c.title}</a>)}
+    {r.cuisine && <a class="chip" href={`/recipes/?cuisine=${encodeURIComponent(r.cuisine)}`}>{r.cuisine}</a>}
+    {r.mealTypes?.map((m) => <a class="chip" href={`/recipes/?meal=${m}`}>{titleCase(m)}</a>)}
+    {r.dietary?.map((d) => <a class="chip chip--diet" href={`/recipes/?diet=${d}`}>{dietaryLabel(d)}</a>)}
+    {r.tags?.filter((t) => t !== 'sample').map((t) => <span class="chip">#{t}</span>)}
+  </div>
+</section>
+
+<script>
+  import {formatQuantity} from '../lib/recipe'
+
+  for (const card of document.querySelectorAll<HTMLElement>('[data-recipe-card]')) {
+    const base = Number(card.dataset.servings)
+    card.querySelectorAll<HTMLElement>('[data-js-only]').forEach((el) => (el.hidden = false))
+    const status = card.querySelector<HTMLElement>('[data-scale-status]')!
+
+    const scale = (factor: number) => {
+      card.querySelectorAll<HTMLElement>('[data-qty]').forEach((el) => {
+        const low = formatQuantity(Number(el.dataset.qty) * factor)
+        el.textContent = el.dataset.qtyMax ? `${low}–${formatQuantity(Number(el.dataset.qtyMax) * factor)}` : low
+      })
+      card.querySelector('[data-servings-out]')!.textContent = String(base * factor)
+      card.querySelectorAll<HTMLButtonElement>('[data-scale]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(Number(b.dataset.scale) === factor)),
+      )
+      status.textContent = `Ingredients scaled to ${factor}x, ${base * factor} servings.`
+    }
+    card.querySelectorAll<HTMLButtonElement>('[data-scale]').forEach((b) =>
+      b.addEventListener('click', () => scale(Number(b.dataset.scale))),
+    )
+
+    card.querySelector('[data-print]')?.addEventListener('click', () => window.print())
+
+    // Cook mode: Screen Wake Lock API where supported; hidden otherwise.
+    const toggle = card.querySelector<HTMLInputElement>('[data-cookmode]')!
+    if (!('wakeLock' in navigator)) {
+      card.querySelector<HTMLElement>('[data-cookmode-wrap]')!.hidden = true
+    } else {
+      let lock: WakeLockSentinel | null = null
+      const acquire = async () => {
+        try {
+          lock = await navigator.wakeLock.request('screen')
+          lock.addEventListener('release', () => { lock = null })
+        } catch {
+          toggle.checked = false
+        }
+      }
+      toggle.addEventListener('change', async () => {
+        if (toggle.checked) await acquire()
+        else { await lock?.release(); lock = null }
+      })
+      // The browser drops the lock when the tab is hidden; re-acquire on return.
+      document.addEventListener('visibilitychange', () => {
+        if (toggle.checked && !lock && document.visibilityState === 'visible') acquire()
+      })
+    }
+  }
+</script>
+
+<style>
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: var(--shadow); scroll-margin-top: 80px; }
+  .card-head { display: flex; gap: 1.25rem; justify-content: space-between; }
+  .card-thumb { flex: 0 0 120px; }
+  .card-thumb :global(img) { border-radius: var(--radius-sm); }
+  @media (max-width: 520px) { .card-thumb { display: none; } }
+  .byline { font-size: 0.9rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0; margin: 1.25rem 0; border-block: 1px solid var(--line); }
+  .facts div { padding: 0.75rem 1.25rem 0.75rem 0; margin-right: 1.25rem; }
+  .facts dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--sage); font-weight: 600; }
+  .facts dd { margin: 0; font-weight: 600; }
+  .tools { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; margin-bottom: 1.5rem; }
+  .tools[hidden], [data-cookmode-wrap][hidden] { display: none; }
+  .scale { display: inline-flex; gap: 0.4rem; }
+  .btn-sm { min-height: 40px; padding: 0.35rem 0.95rem; }
+  .cookmode { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
+  .cookmode input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .small { font-size: 0.85rem; font-weight: 400; }
+  .card-cols { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .card-cols { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+  h4 { font-family: var(--font-body); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sage); margin: 1rem 0 0.4rem; }
+  .ingredients { list-style: none; padding: 0; margin: 0; }
+  .ingredients li { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.4rem 0; border-bottom: 1px dashed var(--line); }
+  .ingredients input { width: 20px; height: 20px; margin-top: 0.2rem; flex: none; accent-color: var(--sage); }
+  .ingredients input:checked + label { text-decoration: line-through; color: var(--ink-soft); }
+  .steps { padding-left: 1.4rem; margin: 0; }
+  .steps li { padding-left: 0.4rem; margin-bottom: 1rem; }
+  .steps li::marker { font-family: var(--font-display); font-weight: 600; color: var(--accent); }
+  .steps :global(.step-img) { border-radius: var(--radius-sm); margin-top: 0.5rem; width: 100%; max-width: 420px; }
+  .nutrition { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .nutrition dl { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0 0 0.5rem; }
+  .nutrition dd { margin: 0; font-weight: 600; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+  .chip--diet { background: #e6ecdf; color: #3f4f34; }
+</style>

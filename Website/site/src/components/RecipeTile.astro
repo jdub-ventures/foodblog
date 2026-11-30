@@ -1,0 +1,30 @@
+---
+import type {RecipeSummary} from '../lib/types'
+import {formatMinutes, totalMinutes} from '../lib/recipe'
+import Img from './Img.astro'
+
+interface Props { recipe: RecipeSummary; headingLevel?: 'h2' | 'h3' }
+const {recipe, headingLevel = 'h3'} = Astro.props
+const H = headingLevel
+const time = formatMinutes(totalMinutes(recipe))
+---
+<article class="tile">
+  <a href={`/recipes/${recipe.slug}/`} class="tile-link">
+    <Img photo={recipe.heroImage} aspect={4 / 3} sizes="(min-width: 1180px) 360px, (min-width: 600px) 45vw, 100vw" />
+    <div class="tile-body">
+      {recipe.categories?.[0] && <p class="eyebrow">{recipe.categories[0].title}</p>}
+      <H class="tile-title">{recipe.title}</H>
+      {time && <p class="muted tile-time"><span aria-hidden="true">⏱</span> {time}</p>}
+    </div>
+  </a>
+</article>
+
+<style>
+  .tile { background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .tile-link { color: inherit; text-decoration: none; display: block; height: 100%; }
+  .tile-link:hover .tile-title { color: var(--accent); }
+  .tile-body { padding: 1rem 1.1rem 1.2rem; }
+  .tile-title { font-size: 1.2rem; margin: 0 0 0.35rem; }
+  .tile-time { margin: 0; font-size: 0.9rem; }
+  .eyebrow { margin-bottom: 0.3rem; }
+</style>

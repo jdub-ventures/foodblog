@@ -1,0 +1,146 @@
+---
+import Base from '../../layouts/Base.astro'
+import Breadcrumbs from '../../components/Breadcrumbs.astro'
+import Img from '../../components/Img.astro'
+import RichText from '../../components/RichText.astro'
+import RecipeCard from '../../components/RecipeCard.astro'
+import RecipeTile from '../../components/RecipeTile.astro'
+import {getFullRecipes, getSettings} from '../../lib/content'
+import {photoUrl} from '../../lib/image'
+import {recipeJsonLd} from '../../lib/recipe'
+import type {Recipe} from '../../lib/types'
+
+export async function getStaticPaths() {
+  const recipes = await getFullRecipes()
+  return recipes.map((recipe) => ({params: {slug: recipe.slug}, props: {recipe}}))
+}
+
+const {recipe: r} = Astro.props as {recipe: Recipe}
+const settings = await getSettings()
+const url = new URL(Astro.url.pathname, Astro.site).href
+const heroUrl = photoUrl(r.heroImage, 1600, 3 / 2)
+const imageUrls = [heroUrl, photoUrl(r.heroImage, 1200, 1), photoUrl(r.heroImage, 1200, 4 / 3)].map((u) => new URL(u, Astro.site).href)
+const jsonLd = recipeJsonLd(r, {url, imageUrls: [...new Set(imageUrls)], siteName: settings.title})
+
+const fmtDate = (d?: string) => (d ? new Date(d).toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'}) : '')
+const hasBlocks = (v?: unknown[]) => Array.isArray(v) && v.length > 0
+
+const sections = [
+  {id: 'ingredient-notes', title: 'Ingredient notes', show: hasBlocks(r.ingredientNotes)},
+  {id: 'tips', title: 'Tips and substitutions', show: hasBlocks(r.tips) || hasBlocks(r.substitutions)},
+  {id: 'step-by-step', title: 'Step by step', show: r.steps.some((s) => s.image)},
+  {id: 'serving', title: 'Serving suggestions', show: hasBlocks(r.servingSuggestions)},
+  {id: 'storage', title: 'Storage and reheating', show: hasBlocks(r.storage)},
+  {id: 'recipe', title: 'Recipe', show: true},
+  {id: 'related', title: 'Related recipes', show: hasBlocks(r.related)},
+].filter((s) => s.show)
+const primaryCategory = r.categories?.[0]
+---
+<Base title={r.title} description={r.description} image={heroUrl} type="article">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <article class="post">
+    <div class="wrap narrow">
+      <Breadcrumbs items={[
+        {label: 'Home', href: '/'},
+        {label: 'Recipes', href: '/recipes/'},
+        ...(primaryCategory ? [{label: primaryCategory.title, href: `/recipes/?category=${primaryCategory.slug}`}] : []),
+        {label: r.title},
+      ]} />
+      <h1>{r.title}</h1>
+      <p class="muted post-meta">
+        By {r.author.name}
+        {r.publishedAt && <> · <time datetime={r.publishedAt}>{fmtDate(r.publishedAt)}</time></>}
+        {r.updatedAt && <> · Updated <time datetime={r.updatedAt}>{fmtDate(r.updatedAt)}</time></>}
+      </p>
+    </div>
+
+    <div class="wrap hero"><Img photo={r.heroImage} eager sizes="(min-width: 1180px) 1116px, 100vw" /></div>
+
+    <div class="wrap narrow">
+      {hasBlocks(r.intro) && <div class="prose lead"><RichText value={r.intro} /></div>}
+
+      <p class="jump"><a class="btn" href="#recipe">Jump to recipe <span aria-hidden="true">↓</span></a></p>
+
+      {sections.length > 2 && (
+        <nav class="toc" aria-labelledby="toc-title">
+          <h2 id="toc-title" class="toc-title">In this post</h2>
+          <ol>{sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ol>
+        </nav>
+      )}
+
+      {hasBlocks(r.ingredientNotes) && (
+        <section id="ingredient-notes" class="prose block"><h2>Ingredient notes</h2><RichText value={r.ingredientNotes} /></section>
+      )}
+
+      {(hasBlocks(r.tips) || hasBlocks(r.substitutions)) && (
+        <section id="tips" class="prose block">
+          <h2>Tips and substitutions</h2>
+          <RichText value={r.tips} />
+          {hasBlocks(r.substitutions) && (
+            <ul class="subs">
+              {r.substitutions!.map((s) => <li><strong>{s.ingredient}:</strong> use {s.swap}{s.note && <span class="muted"> ({s.note})</span>}</li>)}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {r.steps.some((s) => s.image) && (
+        <section id="step-by-step" class="prose block">
+          <h2>Step by step</h2>
+          {r.steps.map((s, i) => s.image && (
+            <figure class="step-fig">
+              <Img photo={s.image} sizes="(min-width: 760px) 680px, 100vw" />
+              <figcaption><strong>Step {i + 1}.</strong> {s.text}</figcaption>
+            </figure>
+          ))}
+        </section>
+      )}
+
+      {hasBlocks(r.servingSuggestions) && (
+        <section id="serving" class="prose block"><h2>Serving suggestions</h2><RichText value={r.servingSuggestions} /></section>
+      )}
+
+      {hasBlocks(r.storage) && (
+        <section id="storage" class="prose block"><h2>Storage and reheating</h2><RichText value={r.storage} /></section>
+      )}
+
+      <div class="card-wrap"><RecipeCard recipe={r} /></div>
+    </div>
+
+    {hasBlocks(r.related) && (
+      <section id="related" class="wrap section related">
+        <h2>Related recipes</h2>
+        <div class="grid">{r.related!.map((rel) => <RecipeTile recipe={rel} />)}</div>
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .narrow { max-width: 860px; }
+  .post { padding-top: 1.5rem; }
+  .post-meta { margin-bottom: 1.5rem; }
+  .hero { margin-bottom: 2rem; }
+  .hero :global(img) { border-radius: var(--radius); width: 100%; }
+  .lead { font-size: 1.125rem; }
+  .jump { margin: 1.5rem 0; }
+  .toc { background: var(--surface-alt); border-radius: var(--radius); padding: 1.1rem 1.4rem; margin: 2rem 0; }
+  .toc-title { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .toc ol { margin: 0; padding-left: 1.2rem; columns: 2 220px; }
+  .toc a { color: var(--ink); }
+  .block { margin: 2.5rem 0; scroll-margin-top: 80px; }
+  .subs { padding-left: 1.2rem; }
+  .step-fig { margin: 1.5rem 0; }
+  .step-fig :global(img) { border-radius: var(--radius-sm); }
+  .step-fig figcaption { margin-top: 0.5rem; }
+  .card-wrap { margin: 3rem 0; }
+  .related { scroll-margin-top: 80px; }
+
+  @media print {
+    :global(.site-header), :global(.site-footer), :global(.skip-link), :global(.no-print),
+    .crumbs, .hero, .lead, .jump, .toc, .block, .related, .post > .wrap:first-child { display: none !important; }
+    :global(body) { background: #fff; font-size: 11pt; }
+    .card-wrap { margin: 0; }
+    :global(.card) { box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+  }
+</style>

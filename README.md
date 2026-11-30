@@ -15,5 +15,6 @@ Templates, and output.
 - `Templates/` — reusable project templates (e.g. the recipe template)
 - `Output/` — finished or synthesized work produced by the project
 - `Output/shared/` — durable information shared between agents (decisions, brand details)
+- `Output/shared/guides/` — writer and editor guides
 
 See `AGENTS.md` for project-wide instructions and agent coordination.
