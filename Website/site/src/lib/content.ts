@@ -17,7 +17,7 @@ const published = `_type == "recipe" && defined(slug.current) && defined(publish
 
 const full = `{
   ...${summary},
-  updatedAt, source, gallery[]${photo}, intro, ingredientNotes, tips, substitutions,
+  updatedAt, source, gallery[]${photo}, storyAbove, intro, ingredientNotes, tips, substitutions,
   servingSuggestions, storage, ingredientGroups, steps[]{..., image${photo}},
   servings, yield, nutrition,
   "author": author->${author},
@@ -50,7 +50,7 @@ export async function getSettings(): Promise<SiteSettings> {
   const fallback = sample.settings
   if (!client) return fallback
   const s = await client.fetch(`*[_id == "siteSettings"][0]{
-    title, tagline, description, homeIntro, contactEmail, aboutPhilosophy,
+    title, tagline, description, homeIntro, contactEmail, aboutPhilosophy, newsletter,
     "featuredRecipes": featuredRecipes[]->${summary},
     "aboutAuthor": aboutAuthor->${author}
   }`)

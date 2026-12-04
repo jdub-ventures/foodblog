@@ -15,8 +15,9 @@ Tip: draft it first in the recipe worksheet (`Templates/recipe-template.md`).
 ## 3. Fill in the tabs
 - **Basics:** title, short description, your author profile, hero photo (with
   alt text describing the photo).
-- **Story & notes:** your introduction in your own words, plus ingredient
-  notes, tips, substitutions, serving suggestions, storage.
+- **Story & notes:** the story of the meal in your own words, in two parts:
+  a short opening shown above the photo, and the main story below it. Then
+  ingredient notes, tips, substitutions, serving suggestions, storage.
 - **Ingredients:** add a group (name it only if there are several, like
   "Sauce"), then add each ingredient. Type quantities as numbers (`1.5`, `0.25`)
   so the site can scale them. Leave the quantity blank for "to taste".
@@ -24,6 +25,9 @@ Tip: draft it first in the recipe worksheet (`Templates/recipe-template.md`).
 - **Times & servings, Categories & tags:** fill in what applies.
 - **Nutrition:** leave empty unless you calculated it with a tool, and name
   the tool.
+
+- **Original source:** if you adapted someone else's recipe, add their name,
+  site, and a link (Basics tab). Write the steps in your own words.
 
 ## 4. Upload photos
 Drag photos into any photo field. Use the largest original you have; the site

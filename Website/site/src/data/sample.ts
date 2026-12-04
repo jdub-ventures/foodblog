@@ -11,6 +11,19 @@ const para = (text: string, key: string) => ({
   children: [{_type: 'span', _key: `${key}s`, text, marks: []}],
 })
 
+const LOREM = [
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+  'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+  'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.',
+  'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.',
+  'Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.',
+]
+/** Placeholder story: 2 paragraphs above the hero photo, 3 below. Replace with the writer's own words. */
+const story = () => ({
+  storyAbove: LOREM.slice(0, 2).map((t, i) => para(t, `sa${i}`)),
+  intro: LOREM.slice(2, 5).map((t, i) => para(t, `sb${i}`)),
+})
+
 export const author: Author = {
   name: '[Author Name]',
   slug: 'author-name',
@@ -23,6 +36,7 @@ export const categories: Category[] = [
   {title: 'Pasta', slug: 'pasta', description: 'Placeholder category description.'},
   {title: 'Salads', slug: 'salads', description: 'Placeholder category description.'},
   {title: 'Breakfast', slug: 'breakfast', description: 'Placeholder category description.'},
+  {title: 'Baking', slug: 'baking', description: 'Placeholder category description.'},
   {title: 'Sauces & Dressings', slug: 'sauces-dressings', description: 'Placeholder category description.'},
 ]
 const cat = (slug: string) => categories.filter((c) => c.slug === slug)
@@ -37,12 +51,7 @@ export const pasta: Recipe = {
   publishedAt: '2026-12-04T12:00:00Z',
   heroImage: p(1, 'Placeholder for a pan of rigatoni with roasted delicata squash and greens'),
   gallery: [p(3, 'Placeholder for sliced delicata squash on a baking sheet')],
-  intro: [
-    para(
-      '[Placeholder intro. The writer adds their own story about this dish here.] This is a fall weeknight pasta: roasted squash and shallots, greens wilted right in the colander, and just enough cream and Parmesan to pull it together. Adapted from Karen Tedesco’s recipe at Familystyle Food.',
-      'i1',
-    ),
-  ],
+  ...story(),
   ingredientNotes: [
     para('Delicata squash: thin, edible skin, so there’s no peeling. One squash is about a pound. Use two if you double the recipe.', 'n1'),
     para('Pasta: short, ridged shapes like rigatoni, mezze rigatoni, or shells hold the sauce best.', 'n2'),
@@ -116,12 +125,7 @@ export const kale: Recipe = {
   source: {author: 'Renee Byrd', name: 'Will Frolic for Food', url: 'https://www.willfrolicforfood.com/blog/kale-caesar-salad-creamy-maple-mustard-dressing'},
   publishedAt: '2026-12-03T12:00:00Z',
   heroImage: p(4, 'Placeholder for a bowl of kale salad with squash, apple, and pecans'),
-  intro: [
-    para(
-      '[Placeholder intro. The writer adds their own story about this dish here.] A hearty fall salad with a Caesar-style dressing made without anchovies or cheese: cashew butter and tahini make it creamy, and miso adds savory depth. Adapted from Renee Byrd’s recipe at Will Frolic for Food.',
-      'i1',
-    ),
-  ],
+  ...story(),
   ingredientNotes: [
     para('Kale: any variety works. Massaging it with lemon and oil softens the leaves so they’re pleasant to eat raw.', 'n1'),
     para('Apple: use a crisp variety like Gala or Fuji.', 'n2'),
@@ -200,12 +204,137 @@ export const kale: Recipe = {
   related: [],
 }
 
+export const bread: Recipe = {
+  title: 'Easy Homemade Bread',
+  slug: 'easy-homemade-bread',
+  description:
+    'A soft, simple white sandwich bread made with six pantry ingredients. No milk, eggs, or butter needed. Makes two loaves.',
+  author,
+  source: {author: 'Lauren Allen', name: 'Tastes Better From Scratch', url: 'https://tastesbetterfromscratch.com/bread-recipe/'},
+  publishedAt: '2026-12-04T15:00:00Z',
+  heroImage: p(3, 'Placeholder for two loaves of homemade white bread'),
+  ...story(),
+  ingredientNotes: [
+    para('Water: it should feel warm, not hot, about 105 to 115°F. Too hot and it can kill the yeast.', 'n1'),
+    para('Yeast: active dry yeast is proofed first. Instant or rapid-rise yeast also works; see the tips.', 'n2'),
+    para('Flour: bread flour and all-purpose both work with no other changes. Bread flour gives a slightly chewier loaf. Whole wheat can’t be swapped in cup for cup.', 'n3'),
+  ],
+  tips: [
+    para('Go by the feel of the dough, not the exact amount of flour. It’s ready when it pulls away from the bowl and feels smooth and only slightly tacky. Too much flour makes a dense loaf.', 't1'),
+    para('If the yeast doesn’t foam after 10 minutes, it’s no good. Start again with fresh yeast.', 't2'),
+    para('Using instant or rapid-rise yeast: skip the proofing and add the yeast with the flour. Both rises will go faster.', 't3'),
+    para('Faster first rise: heat the oven to 180°F, switch it off, and let the covered bowl rise inside with the door slightly open.', 't4'),
+    para('Make ahead: refrigerate the kneaded dough in an airtight container for up to a day, let it come to room temperature, then shape.', 't5'),
+  ],
+  substitutions: [
+    {ingredient: 'Honey', swap: 'Granulated sugar', note: 'Use sugar to keep the bread vegan.'},
+    {ingredient: 'Vegetable or canola oil', swap: 'Melted butter'},
+    {ingredient: 'All-purpose flour', swap: 'Bread flour', note: 'Chewier crumb.'},
+  ],
+  servingSuggestions: [para('Great for sandwiches and toast, or warm with butter and jam.', 's1')],
+  storage: [
+    para('Keep cooled bread in an airtight bag for 2 to 3 days at room temperature or up to 5 days in the fridge.', 'st1'),
+    para('To freeze, bag the cooled loaves and freeze for up to 3 months. Thaw on the counter or overnight in the fridge.', 'st2'),
+    para('You can also freeze shaped, unrisen loaves in their pans, wrapped well, for up to 3 months. Thaw and let them rise at room temperature (about 5 hours), then bake.', 'st3'),
+  ],
+  ingredientGroups: [
+    {
+      items: [
+        {quantity: 2, unit: 'cups', name: 'warm water', note: '105–115°F (474 g)'},
+        {quantity: 1, unit: 'tbsp', name: 'active dry yeast'},
+        {quantity: 0.25, unit: 'cup', name: 'honey or sugar', note: '85 g honey or 50 g sugar'},
+        {quantity: 2, unit: 'tsp', name: 'salt'},
+        {quantity: 2, unit: 'tbsp', name: 'canola or vegetable oil', note: '30 ml'},
+        {quantity: 4, quantityMax: 5.5, unit: 'cups', name: 'all-purpose or bread flour', note: '500–688 g'},
+      ],
+    },
+  ],
+  steps: [
+    {text: 'In a large bowl or stand mixer, stir together the warm water, yeast, and a pinch of the honey or sugar. Let it sit 5 to 10 minutes, until foamy.'},
+    {text: 'Add the rest of the honey or sugar, the salt, the oil, and 3 cups of flour, and mix. Add another cup of flour and mix again.'},
+    {text: 'Keep adding flour about ½ cup at a time until the dough pulls away from the sides of the bowl. It should be smooth and only slightly sticky.'},
+    {text: 'Knead for 4 to 5 minutes on medium speed, or 5 to 8 minutes by hand on a lightly floured counter.'},
+    {text: 'Put the dough in a greased bowl and turn it to coat. Cover and let it rise somewhere warm until doubled, about 1½ hours.'},
+    {text: 'Grease two 9×5-inch loaf pans (lining the bottoms with parchment is optional). Punch the dough down, divide it in half, shape each half into a log, and set them in the pans.'},
+    {text: 'Cover loosely with a light towel or greased plastic wrap and let rise 45 minutes to an hour, until the dough is about an inch above the rims.'},
+    {text: 'Heat the oven to 350°F (175°C). Bake 30 to 33 minutes, until golden and hollow-sounding when tapped on top.'},
+    {text: 'Turn the loaves out onto a rack, brush the tops with butter if you like, and cool at least 10 minutes before slicing.'},
+  ],
+  prepMinutes: 20,
+  cookMinutes: 33,
+  totalMinutes: 225,
+  servings: 24,
+  yield: '2 loaves (24 slices)',
+  categories: cat('baking'),
+  cuisine: 'American',
+  mealTypes: ['breakfast', 'side'],
+  dietary: ['dairy-free', 'egg-free', 'nut-free'],
+  tags: ['sample', 'bread', 'baking', 'make-ahead', 'freezer-friendly'],
+  related: [],
+}
+
+export const pancakes: Recipe = {
+  title: 'Protein Cottage Cheese Pancakes',
+  slug: 'protein-cottage-cheese-pancakes',
+  description:
+    'Thin, crepe-like blender pancakes made with oats, eggs, cottage cheese, and vanilla protein powder. Good for meal prep.',
+  author,
+  source: {author: 'Taralynn McNitt', name: 'Simply Taralynn', url: 'https://simplytaralynn.com/'},
+  publishedAt: '2026-12-04T14:00:00Z',
+  heroImage: p(2, 'Placeholder for a stack of protein cottage cheese pancakes with berries'),
+  ...story(),
+  ingredientNotes: [
+    para('Oats: old-fashioned rolled oats, blended into flour. Use certified gluten-free oats if you need the pancakes gluten-free.', 'n1'),
+    para('Protein powder: vanilla whey or a plant-based powder. Other flavors work too. Brands thicken differently, so adjust with water.', 'n2'),
+  ],
+  tips: [
+    para('If the batter is too thick to pour, blend in water a splash at a time.', 't1'),
+    para('Spread each pancake thin with the back of a spoon, almost like a crepe, so the middle cooks through.', 't2'),
+    para('Making them without protein powder? Use 1 cup less cottage cheese.', 't3'),
+  ],
+  substitutions: [
+    {ingredient: 'Cottage cheese', swap: 'Very ripe bananas', note: 'Sweeter, less protein.'},
+    {ingredient: 'Whey protein', swap: 'Plant-based protein powder'},
+  ],
+  servingSuggestions: [para('Top with fresh berries, maple syrup, Greek yogurt, nut butter, or a little butter.', 's1')],
+  storage: [para('Refrigerate cooled pancakes in a covered container for several days, or freeze them. Reheat in the microwave or a skillet.', 'st1')],
+  ingredientGroups: [
+    {
+      items: [
+        {quantity: 2, unit: 'cups', name: 'old-fashioned oats'},
+        {quantity: 4, name: 'large eggs'},
+        {quantity: 2, unit: 'cups', name: 'cottage cheese', note: 'or very ripe bananas'},
+        {quantity: 4, unit: 'scoops', name: 'vanilla protein powder', note: 'whey or plant-based'},
+        {name: 'water', note: 'as needed to thin the batter'},
+        {name: 'olive oil', note: 'for the pan'},
+      ],
+    },
+  ],
+  steps: [
+    {text: 'Blend the oats in a blender until they’re a fine flour.'},
+    {text: 'Add the eggs, cottage cheese, and protein powder, and blend until smooth. Thin with a splash of water if it’s too thick to pour.'},
+    {text: 'Heat a large skillet or griddle over medium-high heat and brush it lightly with olive oil.'},
+    {text: 'Pour in about ½ cup of batter and spread it thin with the back of a spoon.'},
+    {text: 'Cook about 2 minutes per side, until golden and cooked through. Repeat with the rest of the batter, and serve warm or cold.'},
+  ],
+  prepMinutes: 10,
+  cookMinutes: 20,
+  servings: 10,
+  yield: '8 to 10 pancakes',
+  categories: cat('breakfast'),
+  cuisine: 'American',
+  mealTypes: ['breakfast', 'snack'],
+  dietary: ['vegetarian', 'nut-free'],
+  tags: ['sample', 'high-protein', 'meal-prep', 'pancakes'],
+  related: [],
+}
+
 // Short placeholder recipes so the index, filters and related recipes have something to show.
 function stub(r: Partial<Recipe> & Pick<Recipe, 'title' | 'slug' | 'description'>, img: number): Recipe {
   return {
     author,
     heroImage: p(img, `Placeholder photo for ${r.title}`),
-    intro: [para('[Placeholder recipe for layout and filtering. Replace or delete before launch.]', 'x')],
+    ...story(),
     servings: 2,
     ingredientGroups: [],
     steps: [],
@@ -272,12 +401,14 @@ function summarize(r: Recipe) {
   }
 }
 
-pasta.related = [kale, vinaigrette].map(summarize)
+pasta.related = [kale, bread].map(summarize)
 kale.related = [pasta, vinaigrette].map(summarize)
-oats.related = [kale].map(summarize)
+bread.related = [pancakes, oats].map(summarize)
+pancakes.related = [oats, bread].map(summarize)
+oats.related = [pancakes, bread].map(summarize)
 vinaigrette.related = [kale].map(summarize)
 
-export const recipes: Recipe[] = [pasta, kale, oats, vinaigrette].map((r) => ({...r, ingredientNames: summarize(r).ingredientNames}))
+export const recipes: Recipe[] = [bread, pancakes, pasta, kale, oats, vinaigrette].map((r) => ({...r, ingredientNames: summarize(r).ingredientNames}))
 
 export const collections: Collection[] = [
   {
@@ -293,8 +424,9 @@ export const settings: SiteSettings = {
   tagline: '[Your tagline here]',
   description: '[Placeholder site description for search engines.]',
   homeIntro: '[Placeholder welcome. A short introduction to the blog and its writers goes here.]',
-  featuredRecipes: [pasta, kale].map(summarize),
+  featuredRecipes: [pancakes, bread, pasta].map(summarize),
   aboutAuthor: author,
   aboutPhilosophy: [para('[Placeholder. The cooking philosophy, in the author’s own words.]', 'ph1')],
   contactEmail: 'hello@example.com',
+  newsletter: {heading: 'Stay Updated', text: 'Get new recipes in your inbox.'},
 }

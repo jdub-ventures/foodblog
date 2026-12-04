@@ -55,7 +55,20 @@ export const recipe = defineType({
     defineField({name: 'gallery', title: 'Gallery', type: 'array', of: [defineArrayMember({type: 'photo'})], group: 'basics'}),
 
     // Story & notes
-    defineField({name: 'intro', title: 'Personal introduction', type: 'blockContent', group: 'story'}),
+    defineField({
+      name: 'storyAbove',
+      title: 'Story: opening (above the photo)',
+      type: 'blockContent',
+      group: 'story',
+      description: 'A couple of short paragraphs that open the post, shown above the hero photo.',
+    }),
+    defineField({
+      name: 'intro',
+      title: 'Story: main (below the photo)',
+      type: 'blockContent',
+      group: 'story',
+      description: 'The rest of the story of the meal, shown below the hero photo.',
+    }),
     defineField({name: 'ingredientNotes', title: 'Ingredient notes', type: 'blockContent', group: 'story'}),
     defineField({name: 'tips', title: 'Cooking tips', type: 'blockContent', group: 'story'}),
     defineField({

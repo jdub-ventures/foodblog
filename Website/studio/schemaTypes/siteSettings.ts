@@ -21,6 +21,22 @@ export const siteSettings = defineType({
     defineField({name: 'aboutAuthor', title: 'About page author', type: 'reference', to: [{type: 'author'}]}),
     defineField({name: 'aboutPhilosophy', title: 'Cooking philosophy', type: 'blockContent'}),
     defineField({name: 'contactEmail', title: 'Public contact email', type: 'string'}),
+    defineField({
+      name: 'newsletter',
+      title: 'Sidebar sign-up box',
+      type: 'object',
+      options: {collapsible: true, collapsed: true},
+      fields: [
+        {name: 'heading', title: 'Heading', type: 'string', initialValue: 'Stay Updated'},
+        {name: 'text', title: 'Text', type: 'string', initialValue: 'Get new recipes in your inbox.'},
+        {
+          name: 'formAction',
+          title: 'Email service form URL',
+          type: 'url',
+          description: 'From your email list provider (e.g. Kit, Mailchimp, Buttondown). Leave empty until one is chosen; the box then shows a "coming soon" note instead of collecting emails.',
+        },
+      ],
+    }),
   ],
   preview: {prepare: () => ({title: 'Site settings'})},
 })

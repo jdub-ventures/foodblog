@@ -92,6 +92,7 @@ export interface Recipe extends RecipeSummary {
   source?: RecipeSource
   updatedAt?: string
   gallery?: Photo[]
+  storyAbove?: RichText
   intro?: RichText
   ingredientNotes?: RichText
   tips?: RichText
@@ -123,4 +124,5 @@ export interface SiteSettings {
   aboutAuthor?: Author
   aboutPhilosophy?: RichText
   contactEmail?: string
+  newsletter?: {heading?: string; text?: string; formAction?: string}
 }

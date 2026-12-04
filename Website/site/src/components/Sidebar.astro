@@ -1,0 +1,60 @@
+---
+// Right-hand sidebar: short author intro, then the email sign-up box.
+// The sign-up only submits when Site settings → Sidebar sign-up box has a
+// provider form URL; until then it shows a "coming soon" note.
+import type {SiteSettings} from '../lib/types'
+import Img from './Img.astro'
+
+interface Props { settings: SiteSettings }
+const {settings} = Astro.props
+const author = settings.aboutAuthor
+const nl = settings.newsletter ?? {}
+const action = nl.formAction
+---
+<aside class="sidebar" aria-label="About and sign-up">
+  {author && (
+    <section class="side-card about">
+      {author.photo && <div class="side-photo"><Img photo={author.photo} aspect={1} sizes="200px" /></div>}
+      <h2 class="side-title">I'm {author.name}</h2>
+      {author.shortBio && <p>{author.shortBio}</p>}
+      <a class="btn btn--ghost side-btn" href="/about/">Read more</a>
+    </section>
+  )}
+
+  <section class="side-card signup">
+    <h2 class="side-title">{nl.heading ?? 'Stay Updated'}</h2>
+    {nl.text && <p>{nl.text}</p>}
+    <form method="post" action={action || undefined} data-signup data-live={action ? 'true' : 'false'}>
+      <label for="signup-email" class="visually-hidden">Email address</label>
+      <input id="signup-email" type="email" name="email" autocomplete="email" placeholder="Your email address" required />
+      <button class="btn side-btn" type="submit">Sign up</button>
+    </form>
+    <p class="muted small" data-signup-msg role="status" hidden>Sign-up is coming soon. Thanks for your interest!</p>
+  </section>
+</aside>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-signup]')) {
+    if (form.dataset.live === 'true') continue
+    form.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const msg = form.parentElement?.querySelector<HTMLElement>('[data-signup-msg]')
+      if (msg) msg.hidden = false
+    })
+  }
+</script>
+
+<style>
+  .sidebar { display: grid; gap: 1.5rem; align-content: start; }
+  .side-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; text-align: center; }
+  .side-photo { width: 140px; margin: 0 auto 1rem; }
+  .side-photo :global(img) { border-radius: 50%; }
+  .side-title { font-size: 1.35rem; margin-bottom: 0.5rem; }
+  .side-card p { font-size: 0.95rem; color: var(--ink-soft); }
+  .side-btn { width: 100%; justify-content: center; }
+  .signup { background: var(--surface-alt); }
+  .signup form { display: grid; gap: 0.6rem; }
+  .small { font-size: 0.85rem; margin: 0.75rem 0 0; }
+  @media (min-width: 1100px) { .sidebar { position: sticky; top: 88px; } }
+  @media print { .sidebar { display: none !important; } }
+</style>
