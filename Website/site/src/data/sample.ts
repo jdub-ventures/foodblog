@@ -279,7 +279,7 @@ export const pancakes: Recipe = {
   description:
     'Thin, crepe-like blender pancakes made with oats, eggs, cottage cheese, and vanilla protein powder. Good for meal prep.',
   author,
-  source: {author: 'Taralynn McNitt', name: 'Simply Taralynn', url: 'https://simplytaralynn.com/'},
+  source: {author: 'Taralynn McNitt', name: 'Simply Taralynn', url: 'https://simplytaralynn.com/2026/06/28/protein-cottage-cheese-pancakes-20g-protein-per-pancake/'},
   publishedAt: '2026-12-04T14:00:00Z',
   heroImage: p(2, 'Placeholder for a stack of protein cottage cheese pancakes with berries'),
   ...story(),
