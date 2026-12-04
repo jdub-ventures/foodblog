@@ -18,7 +18,7 @@ beforeAll(() => {
 })
 
 describe('recipe page rendering', () => {
-  const page = () => read('recipes/roasted-tomato-white-bean-soup/index.html')
+  const page = () => read('recipes/roasted-delicata-squash-pasta/index.html')
 
   it('renders the page sections in order', () => {
     const html = page()
@@ -31,9 +31,9 @@ describe('recipe page rendering', () => {
   it('renders the recipe card with grouped ingredients, steps and scale controls', () => {
     const html = page()
     expect(html).toContain('data-recipe-card')
-    for (const g of ['>Soup<', '>Garlic croutons<', '>To serve<']) expect(html).toContain(g)
+    for (const g of ['>Roasted squash<', '>Pasta and sauce<']) expect(html).toContain(g)
     expect(html.match(/data-qty=/g)?.length).toBe(11)
-    expect(html.match(/id="step-\d+"/g)?.length).toBe(6)
+    expect(html.match(/id="step-\d+"/g)?.length).toBe(7)
     for (const f of [1, 2, 3]) expect(html).toContain(`data-scale="${f}"`)
     expect(html).toContain('data-cookmode')
     expect(html).toContain('data-print')
@@ -43,10 +43,19 @@ describe('recipe page rendering', () => {
     const html = page()
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]))
     const recipe = blocks.find((b) => b['@type'] === 'Recipe')
-    expect(recipe?.name).toBe('Roasted Tomato and White Bean Soup')
-    expect(recipe?.recipeIngredient.length).toBe(13)
+    expect(recipe?.name).toBe('Roasted Delicata Squash Pasta')
+    expect(recipe?.recipeIngredient.length).toBe(11)
+    expect(recipe?.isBasedOn).toContain('familystylefood.com')
     expect(blocks.some((b) => b['@type'] === 'BreadcrumbList')).toBe(true)
-    expect(html).toMatch(/<link rel="canonical" href="https?:\/\/[^"]+\/recipes\/roasted-tomato-white-bean-soup\/"/)
+    expect(html).toMatch(/<link rel="canonical" href="https?:\/\/[^"]+\/recipes\/roasted-delicata-squash-pasta\/"/)
+  })
+
+  it('credits the original recipe with a link', () => {
+    expect(page()).toMatch(/Adapted from <a href="https:\/\/familystylefood\.com[^"]*"[^>]*>Karen Tedesco, Familystyle Food<\/a>/)
+  })
+
+  it('uses the blog name', () => {
+    expect(page()).toContain('Breakfast In the Morning')
   })
 
   it('does not show invented nutrition', () => {

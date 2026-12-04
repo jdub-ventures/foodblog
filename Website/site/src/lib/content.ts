@@ -17,7 +17,7 @@ const published = `_type == "recipe" && defined(slug.current) && defined(publish
 
 const full = `{
   ...${summary},
-  updatedAt, gallery[]${photo}, intro, ingredientNotes, tips, substitutions,
+  updatedAt, source, gallery[]${photo}, intro, ingredientNotes, tips, substitutions,
   servingSuggestions, storage, ingredientGroups, steps[]{..., image${photo}},
   servings, yield, nutrition,
   "author": author->${author},

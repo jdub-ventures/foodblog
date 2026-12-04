@@ -20,94 +20,183 @@ export const author: Author = {
 }
 
 export const categories: Category[] = [
-  {title: 'Soups & Stews', slug: 'soups-stews', description: 'Placeholder category description.'},
+  {title: 'Pasta', slug: 'pasta', description: 'Placeholder category description.'},
+  {title: 'Salads', slug: 'salads', description: 'Placeholder category description.'},
   {title: 'Breakfast', slug: 'breakfast', description: 'Placeholder category description.'},
-  {title: 'Vegetables', slug: 'vegetables', description: 'Placeholder category description.'},
   {title: 'Sauces & Dressings', slug: 'sauces-dressings', description: 'Placeholder category description.'},
 ]
 const cat = (slug: string) => categories.filter((c) => c.slug === slug)
 
-export const soup: Recipe = {
-  title: 'Roasted Tomato and White Bean Soup',
-  slug: 'roasted-tomato-white-bean-soup',
+export const pasta: Recipe = {
+  title: 'Roasted Delicata Squash Pasta',
+  slug: 'roasted-delicata-squash-pasta',
   description:
-    'Sample recipe. A thick roasted tomato soup with creamy white beans, served with crisp garlic croutons.',
+    'Rigatoni with roasted delicata squash and shallots, wilted greens, and a light Parmesan cream sauce. Ready in about 35 minutes.',
   author,
-  publishedAt: '2026-11-30T12:00:00Z',
-  heroImage: p(1, 'Placeholder for a bowl of roasted tomato and white bean soup'),
-  gallery: [p(2, 'Placeholder for roasted tomatoes on a sheet pan'), p(3, 'Placeholder for garlic croutons')],
+  source: {author: 'Karen Tedesco', name: 'Familystyle Food', url: 'https://familystylefood.com/rigatoni-and-roasted-delicata-squash/'},
+  publishedAt: '2026-12-04T12:00:00Z',
+  heroImage: p(1, 'Placeholder for a pan of rigatoni with roasted delicata squash and greens'),
+  gallery: [p(3, 'Placeholder for sliced delicata squash on a baking sheet')],
   intro: [
     para(
-      '[Placeholder intro. This is where the writer shares their own story about this recipe. Sample content only; it is not anyone’s personal experience.]',
+      '[Placeholder intro. The writer adds their own story about this dish here.] This is a fall weeknight pasta: roasted squash and shallots, greens wilted right in the colander, and just enough cream and Parmesan to pull it together. Adapted from Karen Tedesco’s recipe at Familystyle Food.',
       'i1',
     ),
   ],
   ingredientNotes: [
-    para('Tomatoes: any ripe tomatoes work. Plum tomatoes have less water, so they roast faster and give a thicker soup.', 'n1'),
-    para('White beans: cannellini or great northern beans. Canned beans are fine; rinse them well.', 'n2'),
+    para('Delicata squash: thin, edible skin, so there’s no peeling. One squash is about a pound. Use two if you double the recipe.', 'n1'),
+    para('Pasta: short, ridged shapes like rigatoni, mezze rigatoni, or shells hold the sauce best.', 'n2'),
+    para('Cream: only a little is needed to bring the sauce together. Pasta cooking water works instead.', 'n3'),
+    para('Parmesan: traditional Parmigiano-Reggiano is made with animal rennet. For a strictly vegetarian dish, use a vegetarian Parmesan-style cheese.', 'n4'),
   ],
   tips: [
-    para('Roast the tomatoes until the edges are browned, not just soft. The browning carries most of the flavor.', 't1'),
-    para('Blend only half the beans if you like some texture left in the soup.', 't2'),
+    para('Spread the squash in a single layer so it browns instead of steaming, and stir it once halfway through.', 't1'),
+    para('Put the greens in the colander and pour the pasta over them. The hot water wilts them in seconds. Add tender greens like arugula after draining instead.', 't2'),
   ],
   substitutions: [
-    {ingredient: 'Cannellini beans', swap: 'Chickpeas', note: 'Slightly firmer texture.'},
-    {ingredient: 'Vegetable stock', swap: 'Chicken stock', note: 'No longer vegetarian.'},
-    {ingredient: 'Sourdough croutons', swap: 'Gluten-free bread', note: 'Makes the whole dish gluten-free.'},
+    {ingredient: 'Heavy cream', swap: '¼ cup pasta cooking water', note: 'Lighter, dairy-free sauce (skip the Parmesan too for fully dairy-free).'},
+    {ingredient: 'Balsamic vinegar', swap: 'A squeeze of lemon juice', note: 'Or leave it out.'},
+    {ingredient: 'Shallot', swap: 'Red onion'},
   ],
-  servingSuggestions: [para('Serve with a green salad, or a grilled cheese sandwich for a heartier meal.', 's1')],
+  servingSuggestions: [para('Serve with extra Parmesan and red pepper flakes. Crumbled bacon or crisp prosciutto on top adds protein.', 's1')],
   storage: [
-    para('Refrigerate the soup in an airtight container for up to 4 days, or freeze for up to 3 months.', 'st1'),
-    para('Reheat gently on the stove, adding a splash of stock if it has thickened. Store croutons separately at room temperature.', 'st2'),
+    para('Refrigerate leftovers in a covered container for 3 to 4 days.', 'st1'),
+    para('The pasta soaks up the sauce as it sits, so add a splash of cream or broth when reheating.', 'st2'),
   ],
   ingredientGroups: [
     {
-      title: 'Soup',
+      title: 'Roasted squash',
       items: [
-        {quantity: 2, unit: 'lb', name: 'ripe tomatoes', note: 'halved'},
-        {quantity: 1, name: 'yellow onion', note: 'cut into wedges'},
-        {quantity: 4, unit: 'cloves', name: 'garlic', note: 'unpeeled'},
-        {quantity: 3, unit: 'tbsp', name: 'olive oil'},
-        {quantity: 1.5, unit: 'cups', name: 'cooked white beans', note: 'or one 15-oz can, rinsed'},
-        {quantity: 3, unit: 'cups', name: 'vegetable stock'},
-        {quantity: 0.5, unit: 'tsp', name: 'smoked paprika'},
-        {name: 'salt and black pepper', note: 'to taste'},
+        {quantity: 1, name: 'delicata squash', note: 'about 1 lb (450 g)'},
+        {quantity: 2, unit: 'tbsp', name: 'extra virgin olive oil'},
+        {quantity: 0.5, unit: 'cup', name: 'shallot or red onion', note: 'sliced'},
+        {quantity: 1, unit: 'clove', name: 'garlic', note: 'grated or finely chopped'},
+        {quantity: 0.5, unit: 'tsp', name: 'crushed red pepper'},
+        {quantity: 0.5, unit: 'tsp', name: 'kosher salt'},
+        {quantity: 1, quantityMax: 2, unit: 'tsp', name: 'balsamic vinegar', note: 'to taste'},
       ],
     },
     {
-      title: 'Garlic croutons',
+      title: 'Pasta and sauce',
       items: [
-        {quantity: 2, unit: 'cups', name: 'sourdough bread', note: 'cut into ¾-inch cubes'},
-        {quantity: 2, unit: 'tbsp', name: 'olive oil'},
-        {quantity: 1, unit: 'clove', name: 'garlic', note: 'finely grated'},
-      ],
-    },
-    {
-      title: 'To serve',
-      items: [
-        {quantity: 1, quantityMax: 2, unit: 'tbsp', name: 'fresh basil', note: 'torn'},
-        {name: 'grated Parmesan', note: 'optional'},
+        {quantity: 8, unit: 'oz', name: 'dried rigatoni or mezze rigatoni', note: '225 g'},
+        {quantity: 2, unit: 'handfuls', name: 'baby greens', note: 'spinach, kale, or arugula'},
+        {quantity: 1 / 3, unit: 'cup', name: 'heavy cream', note: '80 ml'},
+        {quantity: 0.25, unit: 'cup', name: 'grated Parmesan', note: 'plus more for serving'},
       ],
     },
   ],
   steps: [
-    {text: 'Heat the oven to 425°F (220°C). Toss the tomatoes, onion, and garlic with 2 tablespoons of the olive oil and a pinch of salt on a sheet pan.'},
-    {text: 'Roast for 35 to 40 minutes, until the tomatoes are collapsed and browned at the edges.', image: p(2, 'Placeholder for roasted tomatoes')},
-    {text: 'While the vegetables roast, toss the bread cubes with the oil and grated garlic. Bake on a second pan for 10 to 12 minutes, until golden.'},
-    {text: 'Squeeze the roasted garlic from its skins into a pot. Add the tomatoes, onion, beans, stock, and paprika, and simmer for 10 minutes.'},
-    {text: 'Blend until smooth, or blend half for a chunkier soup. Season with salt and pepper.'},
-    {text: 'Ladle into bowls and top with croutons, basil, and Parmesan.', image: p(3, 'Placeholder for finished soup with croutons')},
+    {text: 'Heat the oven to 425°F (220°C).'},
+    {text: 'Trim the ends off the squash and halve it lengthwise. Scoop out the seeds, cut each half lengthwise again, then slice into ½-inch pieces.', image: p(3, 'Placeholder for sliced delicata squash')},
+    {text: 'On a rimmed baking sheet, toss the squash with the olive oil, shallot, garlic, red pepper, and salt. Spread it out in one layer.'},
+    {text: 'Roast for 20 to 25 minutes, stirring halfway, until tender and browned. Drizzle with the balsamic as soon as it comes out of the oven.'},
+    {text: 'Meanwhile, cook the pasta in a large pot of salted boiling water until al dente. Put the greens in a colander and drain the pasta over them to wilt them.'},
+    {text: 'Return the pasta and greens to the pot and stir in the cream and Parmesan.'},
+    {text: 'Fold in the roasted squash. Serve hot with more Parmesan and red pepper.', image: p(1, 'Placeholder for finished squash pasta')},
   ],
-  prepMinutes: 15,
-  cookMinutes: 50,
-  totalMinutes: 65,
+  prepMinutes: 10,
+  cookMinutes: 25,
+  totalMinutes: 35,
   servings: 4,
-  yield: 'About 6 cups',
-  categories: cat('soups-stews'),
-  cuisine: 'Mediterranean',
-  mealTypes: ['lunch', 'dinner'],
+  categories: cat('pasta'),
+  cuisine: 'Italian',
+  mealTypes: ['dinner'],
   dietary: ['vegetarian'],
-  tags: ['sample', 'soup', 'make-ahead', 'tomatoes'],
+  tags: ['sample', 'pasta', 'fall', 'weeknight', 'squash'],
+  related: [],
+}
+
+export const kale: Recipe = {
+  title: 'Harvest Moon Kale Caesar Salad',
+  slug: 'harvest-moon-kale-caesar-salad',
+  description:
+    'Massaged kale with roasted delicata squash, crisp apple, and spiced pecans in a creamy, dairy-free maple-mustard dressing.',
+  author,
+  source: {author: 'Renee Byrd', name: 'Will Frolic for Food', url: 'https://www.willfrolicforfood.com/blog/kale-caesar-salad-creamy-maple-mustard-dressing'},
+  publishedAt: '2026-12-03T12:00:00Z',
+  heroImage: p(4, 'Placeholder for a bowl of kale salad with squash, apple, and pecans'),
+  intro: [
+    para(
+      '[Placeholder intro. The writer adds their own story about this dish here.] A hearty fall salad with a Caesar-style dressing made without anchovies or cheese: cashew butter and tahini make it creamy, and miso adds savory depth. Adapted from Renee Byrd’s recipe at Will Frolic for Food.',
+      'i1',
+    ),
+  ],
+  ingredientNotes: [
+    para('Kale: any variety works. Massaging it with lemon and oil softens the leaves so they’re pleasant to eat raw.', 'n1'),
+    para('Apple: use a crisp variety like Gala or Fuji.', 'n2'),
+  ],
+  tips: [
+    para('For make-ahead lunches, leave the apple out and slice it fresh just before eating.', 't1'),
+    para('Use less maple syrup in the dressing for a tangier, less autumnal version.', 't2'),
+    para('Tamari is usually gluten-free, but check the labels on the tamari and miso if you need the salad to be.', 't3'),
+  ],
+  substitutions: [
+    {ingredient: 'Delicata squash', swap: 'Kabocha or butternut squash', note: 'Cut into cubes.'},
+    {ingredient: 'Pecans', swap: 'Walnuts or pumpkin seeds'},
+    {ingredient: 'Tamari', swap: 'Liquid aminos'},
+  ],
+  servingSuggestions: [
+    para('Add dried cranberries or pomegranate seeds for color. For a full meal, add cooked quinoa or brown rice and a protein like chickpeas, tofu, or salmon.', 's1'),
+  ],
+  storage: [para('Dressed salad keeps in the fridge for a few days, since kale holds up well. Store the dressing separately for the best texture.', 'st1')],
+  ingredientGroups: [
+    {
+      title: 'Spiced pecans',
+      items: [
+        {quantity: 0.5, unit: 'cup', name: 'pecan halves'},
+        {quantity: 0.5, unit: 'tbsp', name: 'tamari or liquid aminos'},
+        {quantity: 0.125, unit: 'tsp', name: 'cinnamon'},
+        {quantity: 0.125, unit: 'tsp', name: 'smoked paprika'},
+      ],
+    },
+    {
+      title: 'Salad',
+      items: [
+        {quantity: 1, name: 'delicata squash', note: 'medium to large, seeded and sliced into half moons'},
+        {quantity: 2, unit: 'tbsp', name: 'olive oil', note: 'divided'},
+        {quantity: 0.5, unit: 'tsp', name: 'salt'},
+        {quantity: 0.25, unit: 'tsp', name: 'black pepper'},
+        {quantity: 1, unit: 'bunch', name: 'kale'},
+        {quantity: 1, name: 'lemon'},
+        {quantity: 1, name: 'crisp apple', note: 'Gala or Fuji'},
+      ],
+    },
+    {
+      title: 'Creamy maple-mustard dressing',
+      items: [
+        {quantity: 1, unit: 'clove', name: 'garlic'},
+        {quantity: 4, unit: 'tbsp', name: 'cashew butter'},
+        {quantity: 2, unit: 'tbsp', name: 'tahini'},
+        {quantity: 5 / 3, unit: 'tbsp', name: 'Dijon mustard', note: '1 tbsp + 2 tsp'},
+        {quantity: 2, unit: 'tsp', name: 'maple syrup'},
+        {quantity: 4 / 3, unit: 'tbsp', name: 'apple cider vinegar', note: '1 tbsp + 1 tsp'},
+        {quantity: 1, unit: 'tbsp', name: 'white miso paste'},
+        {name: 'cayenne', note: 'a small pinch (about 1/16 tsp)'},
+        {quantity: 0.125, unit: 'tsp', name: 'smoked paprika'},
+        {quantity: 0.125, unit: 'tsp', name: 'salt'},
+        {quantity: 0.125, unit: 'tsp', name: 'black pepper'},
+        {quantity: 0.5, unit: 'cup', name: 'water'},
+      ],
+    },
+  ],
+  steps: [
+    {text: 'Heat the oven to 325°F (165°C). Toast the pecans on a rimmed baking sheet for about 7 minutes, until fragrant and golden. While still hot, toss them in a bowl with the tamari, cinnamon, and smoked paprika.'},
+    {text: 'Raise the oven to 400°F (200°C). On a parchment-lined baking sheet, toss the squash with 1 tablespoon of the olive oil, the salt, and the pepper. Spread the pieces out so they don’t touch, and roast for 20 minutes.'},
+    {text: 'Meanwhile, strip the kale from its stems and tear it into bite-size pieces. Add the juice of half the lemon and the remaining tablespoon of oil, then massage with your hands for about 2 minutes, until the leaves soften.'},
+    {text: 'Slice the apple and toss it with the juice from the other lemon half.'},
+    {text: 'Blend all the dressing ingredients until smooth.'},
+    {text: 'Combine the kale, squash, apple, and pecans in a serving bowl, pour over the dressing, and toss well.'},
+  ],
+  prepMinutes: 30,
+  cookMinutes: 27,
+  servings: 4,
+  yield: '4 main-dish or 8 side servings',
+  categories: cat('salads'),
+  cuisine: 'American',
+  mealTypes: ['lunch', 'dinner', 'side'],
+  dietary: ['vegan', 'dairy-free'],
+  tags: ['sample', 'salad', 'fall', 'make-ahead', 'thanksgiving'],
   related: [],
 }
 
@@ -149,31 +238,6 @@ const oats = stub(
   2,
 )
 
-const veg = stub(
-  {
-    title: 'Sheet-Pan Roasted Vegetables',
-    slug: 'sheet-pan-roasted-vegetables',
-    description: 'Placeholder recipe. Mixed vegetables roasted on one pan.',
-    publishedAt: '2026-11-12T12:00:00Z',
-    prepMinutes: 10,
-    cookMinutes: 30,
-    categories: cat('vegetables'),
-    mealTypes: ['side', 'dinner'],
-    dietary: ['vegan', 'gluten-free', 'dairy-free'],
-    tags: ['sample', 'weeknight'],
-    ingredientGroups: [
-      {items: [
-        {quantity: 1.5, unit: 'lb', name: 'mixed vegetables', note: 'cut into even pieces'},
-        {quantity: 2, unit: 'tbsp', name: 'olive oil'},
-        {name: 'salt', note: 'to taste'},
-      ]},
-    ],
-    steps: [{text: 'Toss the vegetables with oil and salt and spread on a sheet pan.'}, {text: 'Roast at 425°F (220°C) for 25 to 30 minutes, stirring once.'}],
-    cuisine: 'American',
-  },
-  4,
-)
-
 const vinaigrette = stub(
   {
     title: 'Lemon Herb Vinaigrette',
@@ -208,28 +272,28 @@ function summarize(r: Recipe) {
   }
 }
 
-soup.related = [veg, vinaigrette].map(summarize)
-oats.related = [soup].map(summarize)
-veg.related = [soup, vinaigrette].map(summarize)
-vinaigrette.related = [veg].map(summarize)
+pasta.related = [kale, vinaigrette].map(summarize)
+kale.related = [pasta, vinaigrette].map(summarize)
+oats.related = [kale].map(summarize)
+vinaigrette.related = [kale].map(summarize)
 
-export const recipes: Recipe[] = [soup, oats, veg, vinaigrette].map((r) => ({...r, ingredientNames: summarize(r).ingredientNames}))
+export const recipes: Recipe[] = [pasta, kale, oats, vinaigrette].map((r) => ({...r, ingredientNames: summarize(r).ingredientNames}))
 
 export const collections: Collection[] = [
   {
     title: 'Cozy Winter Cooking',
     slug: 'cozy-winter-cooking',
     description: 'Placeholder seasonal collection.',
-    recipes: [soup, veg].map(summarize),
+    recipes: [pasta, kale].map(summarize),
   },
 ]
 
 export const settings: SiteSettings = {
-  title: '[Blog Name]',
+  title: 'Breakfast In the Morning',
   tagline: '[Your tagline here]',
   description: '[Placeholder site description for search engines.]',
   homeIntro: '[Placeholder welcome. A short introduction to the blog and its writers goes here.]',
-  featuredRecipes: [soup, veg].map(summarize),
+  featuredRecipes: [pasta, kale].map(summarize),
   aboutAuthor: author,
   aboutPhilosophy: [para('[Placeholder. The cooking philosophy, in the author’s own words.]', 'ph1')],
   contactEmail: 'hello@example.com',

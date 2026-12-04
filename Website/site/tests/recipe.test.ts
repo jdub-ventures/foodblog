@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import {formatMinutes, formatQuantity, ingredientLine, isoDuration, recipeJsonLd, scaledAmount, totalMinutes} from '../src/lib/recipe'
-import {soup} from '../src/data/sample'
+import {pasta, kale} from '../src/data/sample'
 
 describe('ingredient scaling', () => {
   it('formats common fractions', () => {
@@ -55,24 +55,35 @@ describe('times', () => {
 })
 
 describe('Recipe JSON-LD', () => {
-  const ld = recipeJsonLd(soup, {url: 'https://example.com/recipes/x/', imageUrls: ['https://example.com/a.jpg'], siteName: 'Test'}) as any
+  const ld = recipeJsonLd(pasta, {url: 'https://example.com/recipes/x/', imageUrls: ['https://example.com/a.jpg'], siteName: 'Test'}) as any
 
   it('has the required Schema.org fields', () => {
     expect(ld['@type']).toBe('Recipe')
-    expect(ld.name).toBe(soup.title)
+    expect(ld.name).toBe(pasta.title)
     expect(ld.image).toHaveLength(1)
-    expect(ld.prepTime).toBe('PT15M')
-    expect(ld.totalTime).toBe('PT1H5M')
-    expect(ld.recipeIngredient).toContain('2 lb ripe tomatoes, halved')
+    expect(ld.prepTime).toBe('PT10M')
+    expect(ld.totalTime).toBe('PT35M')
+    expect(ld.recipeIngredient).toContain('8 oz dried rigatoni or mezze rigatoni, 225 g')
     expect(ld.recipeInstructions[0]).toMatchObject({'@type': 'HowToStep', position: 1})
     expect(ld.suitableForDiet).toEqual(['https://schema.org/VegetarianDiet'])
   })
 
+  it('credits the original source', () => {
+    expect(ld.isBasedOn).toBe('https://familystylefood.com/rigatoni-and-roasted-delicata-squash/')
+  })
+
+  it('formats tablespoon-plus-teaspoon amounts as fractions', () => {
+    const dressing = kale.ingredientGroups[2].items
+    const dijon = dressing.find((i) => i.name === 'Dijon mustard')!
+    expect(scaledAmount(dijon, 1)).toBe('1⅔')
+    expect(scaledAmount(dijon, 3)).toBe('5')
+  })
+
   it('omits nutrition unless a calculation method is recorded', () => {
     expect(ld.nutrition).toBeUndefined()
-    const noSource = recipeJsonLd({...soup, nutrition: {calories: 300}}, {url: 'u', imageUrls: [], siteName: 's'}) as any
+    const noSource = recipeJsonLd({...pasta, nutrition: {calories: 300}}, {url: 'u', imageUrls: [], siteName: 's'}) as any
     expect(noSource.nutrition).toBeUndefined()
-    const withSource = recipeJsonLd({...soup, nutrition: {calories: 300, source: 'USDA'}}, {url: 'u', imageUrls: [], siteName: 's'}) as any
+    const withSource = recipeJsonLd({...pasta, nutrition: {calories: 300, source: 'USDA'}}, {url: 'u', imageUrls: [], siteName: 's'}) as any
     expect(withSource.nutrition.calories).toBe('300 calories')
   })
 })

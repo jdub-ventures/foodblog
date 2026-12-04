@@ -2,7 +2,7 @@
 // The structured, interactive recipe card. Works without JavaScript (shows 1x);
 // with JS it adds scaling, cook mode and printing.
 import type {Recipe} from '../lib/types'
-import {dietaryLabel, formatMinutes, scaledAmount, titleCase, totalMinutes} from '../lib/recipe'
+import {dietaryLabel, formatMinutes, scaledAmount, sourceLabel, titleCase, totalMinutes} from '../lib/recipe'
 import Img from './Img.astro'
 
 interface Props { recipe: Recipe }
@@ -28,7 +28,10 @@ let idx = 0
       <p class="eyebrow">Recipe</p>
       <h2 id="card-title">{r.title}</h2>
       <p class="muted">{r.description}</p>
-      <p class="muted byline">By {r.author.name}</p>
+      <p class="muted byline">
+        By {r.author.name}
+        {sourceLabel(r.source) && <> · Adapted from {r.source?.url ? <a href={r.source.url} rel="noopener">{sourceLabel(r.source)}</a> : sourceLabel(r.source)}</>}
+      </p>
     </div>
     <div class="card-thumb"><Img photo={r.heroImage} aspect={1} sizes="160px" /></div>
   </div>

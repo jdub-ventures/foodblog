@@ -7,7 +7,7 @@ import RecipeCard from '../../components/RecipeCard.astro'
 import RecipeTile from '../../components/RecipeTile.astro'
 import {getFullRecipes, getSettings} from '../../lib/content'
 import {photoUrl} from '../../lib/image'
-import {recipeJsonLd} from '../../lib/recipe'
+import {recipeJsonLd, sourceLabel} from '../../lib/recipe'
 import type {Recipe} from '../../lib/types'
 
 export async function getStaticPaths() {
@@ -52,6 +52,11 @@ const primaryCategory = r.categories?.[0]
         {r.publishedAt && <> · <time datetime={r.publishedAt}>{fmtDate(r.publishedAt)}</time></>}
         {r.updatedAt && <> · Updated <time datetime={r.updatedAt}>{fmtDate(r.updatedAt)}</time></>}
       </p>
+      {sourceLabel(r.source) && (
+        <p class="muted source-credit">
+          Adapted from {r.source?.url ? <a href={r.source.url} rel="noopener">{sourceLabel(r.source)}</a> : sourceLabel(r.source)}
+        </p>
+      )}
     </div>
 
     <div class="wrap hero"><Img photo={r.heroImage} eager sizes="(min-width: 1180px) 1116px, 100vw" /></div>
@@ -119,7 +124,9 @@ const primaryCategory = r.categories?.[0]
 <style>
   .narrow { max-width: 860px; }
   .post { padding-top: 1.5rem; }
-  .post-meta { margin-bottom: 1.5rem; }
+  .post-meta { margin-bottom: 0.25rem; }
+  .source-credit { margin-bottom: 1.5rem; font-size: 0.95rem; }
+  .post-meta:last-child { margin-bottom: 1.5rem; }
   .hero { margin-bottom: 2rem; }
   .hero :global(img) { border-radius: var(--radius); width: 100%; }
   .lead { font-size: 1.125rem; }

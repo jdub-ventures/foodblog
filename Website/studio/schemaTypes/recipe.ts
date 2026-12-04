@@ -38,6 +38,19 @@ export const recipe = defineType({
     defineField({name: 'author', title: 'Author', type: 'reference', to: [{type: 'author'}], group: 'basics', validation: (r) => r.required()}),
     defineField({name: 'publishedAt', title: 'Publication date', type: 'datetime', group: 'basics'}),
     defineField({name: 'updatedAt', title: 'Last meaningful update', type: 'datetime', group: 'basics'}),
+    defineField({
+      name: 'source',
+      title: 'Original source (if adapted)',
+      type: 'object',
+      group: 'basics',
+      description: 'Fill this in when the recipe comes from someone else. The site shows "Adapted from …" with a link.',
+      options: {collapsible: true, collapsed: true},
+      fields: [
+        {name: 'author', title: 'Original author', type: 'string'},
+        {name: 'name', title: 'Site or book', type: 'string'},
+        {name: 'url', title: 'Link', type: 'url'},
+      ],
+    }),
     defineField({name: 'heroImage', title: 'Hero photo', type: 'photo', group: 'basics', validation: (r) => r.required()}),
     defineField({name: 'gallery', title: 'Gallery', type: 'array', of: [defineArrayMember({type: 'photo'})], group: 'basics'}),
 

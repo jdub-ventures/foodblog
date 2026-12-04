@@ -81,8 +81,15 @@ export interface RecipeSummary {
   ingredientNames?: string[]
 }
 
+export interface RecipeSource {
+  author?: string
+  name?: string
+  url?: string
+}
+
 export interface Recipe extends RecipeSummary {
   author: Author
+  source?: RecipeSource
   updatedAt?: string
   gallery?: Photo[]
   intro?: RichText

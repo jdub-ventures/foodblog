@@ -1,4 +1,10 @@
-import type {Ingredient, Recipe, RecipeSummary} from './types'
+import type {Ingredient, Recipe, RecipeSource, RecipeSummary} from './types'
+
+/** "Karen Tedesco, Familystyle Food" from whichever parts are filled in. */
+export function sourceLabel(src?: RecipeSource): string {
+  if (!src) return ''
+  return [src.author, src.name].filter(Boolean).join(', ')
+}
 
 // Common kitchen fractions, matched within a small tolerance.
 const FRACTIONS: [number, string][] = [
@@ -113,6 +119,7 @@ export function recipeJsonLd(r: Recipe, opts: {url: string; imageUrls: string[];
     ...(r.publishedAt && {datePublished: r.publishedAt}),
     ...(r.updatedAt && {dateModified: r.updatedAt}),
     mainEntityOfPage: opts.url,
+    ...(r.source?.url && {isBasedOn: r.source.url}),
     ...(isoDuration(r.prepMinutes) && {prepTime: isoDuration(r.prepMinutes)}),
     ...(isoDuration(r.cookMinutes) && {cookTime: isoDuration(r.cookMinutes)}),
     ...(isoDuration(total) && {totalTime: isoDuration(total)}),
