@@ -109,6 +109,15 @@ describe('navigation', () => {
     expect(read('recipes/harvest-moon-kale-caesar-salad/index.html')).toContain('Renee Byrd, Will Frolic for Food')
   })
 
+  it('shows the tagline on the home page and in the footer of every page', () => {
+    const tagline = 'what we made after we made it'
+    const home = read('index.html')
+    expect(home).toMatch(new RegExp(`<p class="tagline"[^>]*>${tagline}</p>`))
+    expect(home).toContain(`<title>Breakfast In the Morning | ${tagline}</title>`)
+    for (const f of htmlFiles()) expect(read(f), f).toContain(tagline)
+    expect(home).not.toContain('[Your tagline here]')
+  })
+
   it('publishes sitemap and robots.txt', () => {
     expect(read('robots.txt')).toMatch(/Sitemap: .*sitemap-index\.xml/)
     expect(existsSync(join(dist, 'sitemap-index.xml'))).toBe(true)
