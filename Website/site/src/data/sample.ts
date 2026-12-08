@@ -421,7 +421,7 @@ export const collections: Collection[] = [
 
 export const settings: SiteSettings = {
   title: 'Breakfast In the Morning',
-  tagline: '[Your tagline here]',
+  tagline: 'what we made after we made it',
   description: '[Placeholder site description for search engines.]',
   homeIntro: '[Placeholder welcome. A short introduction to the blog and its writers goes here.]',
   featuredRecipes: [pancakes, bread, pasta].map(summarize),
