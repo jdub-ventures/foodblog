@@ -1,0 +1,25 @@
+@AGENTS.md
+
+## How work flows (phase 1 agent team)
+
+The main Claude Code session is the lead. For any change to the site or
+studio, it runs the team in this order:
+
+1. **website-builder** makes the change and its test.
+2. **qa-engineer** checks it. On Fail, send the report back to
+   website-builder and repeat.
+3. **security-engineer** reviews it. On Findings, send them back to
+   website-builder, then repeat from step 2.
+4. The lead commits the change on a new branch (never `main`), pushes the
+   branch, and opens a pull request. The pull request description gives
+   what changed, the QA result, and the security result.
+5. Stop. The user reviews and merges the pull request on GitHub. Nobody
+   pushes to `main`, force-pushes, merges, or deploys.
+
+Start every task from an up-to-date `main` (`git pull` first).
+
+The repository is public. Never commit anything that should not be seen by
+anyone: secrets, `.env` files, private notes, or personal details.
+
+Commands run from `Website/site/`: `npm run check`, `npm run test:all`,
+`npm run dev` (http://localhost:4321).

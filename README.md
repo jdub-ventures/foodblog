@@ -7,6 +7,9 @@ Templates, and output.
 ## Structure
 
 - `Agents/website-builder/` — builds and maintains the food blog website
+- `Agents/qa-engineer/` — tests and checks every change
+- `Agents/security-engineer/` — reviews every change for security and privacy
+- `.claude/` — Claude Code subagent definitions and permission rules for the agent team
 - `Website/` — source code for the blog (Astro static site + Sanity Studio; see `Website/README.md`)
 - `Workspaces/` — active analysis, drafts, experiments, and temporary working material
 - `Resources/docs/` — project documentation and source material (including the original brief)
