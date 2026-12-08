@@ -24,6 +24,13 @@ Follow the project-wide rules in `../../AGENTS.md` first.
 - Keep tests passing for recipe rendering, ingredient scaling, and navigation.
 - Keep `Website/README.md` and the writer/editor guides current.
 
+## Team workflow
+
+- Hand each finished change to the QA Engineer, then the Security Engineer.
+- Fix what they report, then send the change through both again.
+- Leave commits and pushes to the lead session, which opens a pull request
+  once QA and security pass; the user merges it.
+
 ## Must not
 
 - Deploy, change Sanity plans, or add paid services without user approval.
