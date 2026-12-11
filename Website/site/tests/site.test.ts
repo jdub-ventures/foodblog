@@ -6,10 +6,10 @@ import {beforeAll, describe, expect, it} from 'vitest'
 const dist = join(import.meta.dirname, '..', 'dist')
 const read = (p: string) => readFileSync(join(dist, p), 'utf8')
 
-function htmlFiles(dir = dist): string[] {
+function htmlFiles(dir = dist, root = dir): string[] {
   return readdirSync(dir).flatMap((f) => {
     const p = join(dir, f)
-    return statSync(p).isDirectory() ? htmlFiles(p) : f.endsWith('.html') ? [relative(dist, p)] : []
+    return statSync(p).isDirectory() ? htmlFiles(p, root) : f.endsWith('.html') ? [relative(root, p)] : []
   })
 }
 
@@ -134,8 +134,57 @@ describe('navigation', () => {
     for (const f of htmlFiles()) expect(read(f), f).not.toContain('what we made after we made it')
   })
 
-  it('publishes sitemap and robots.txt', () => {
-    expect(read('robots.txt')).toMatch(/Sitemap: .*sitemap-index\.xml/)
-    expect(existsSync(join(dist, 'sitemap-index.xml'))).toBe(true)
+})
+
+// The default build (SITE_INDEXING unset) keeps the site out of search engines.
+describe('search indexing off (default build)', () => {
+  it('allows crawling in robots.txt and does not list the sitemap', () => {
+    const robots = read('robots.txt')
+    expect(robots).toMatch(/^User-agent: \*\nAllow: \/\n/)
+    expect(robots).not.toMatch(/Disallow/i)
+    expect(robots).not.toMatch(/Sitemap/i)
+  })
+
+  it('still generates a sitemap on the real domain', () => {
+    expect(read('sitemap-index.xml')).toContain('<loc>https://breakfastinthemorning.com/sitemap-0.xml</loc>')
+    const urls = [...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+    expect(urls.length).toBeGreaterThan(0)
+    for (const u of urls) expect(u).toMatch(/^https:\/\/breakfastinthemorning\.com\//)
+    expect(urls).toContain('https://breakfastinthemorning.com/recipes/roasted-delicata-squash-pasta/')
+  })
+
+  it('uses the real domain for canonical links', () => {
+    for (const f of htmlFiles()) expect(read(f), f).toMatch(/<link rel="canonical" href="https:\/\/breakfastinthemorning\.com\//)
+  })
+
+  it('puts the noindex robots meta tag on every page', () => {
+    const pages = htmlFiles()
+    expect(pages).toContain('404.html')
+    for (const f of pages) expect(read(f), f).toContain('<meta name="robots" content="noindex, nofollow">')
+  })
+
+  it('writes .htaccess that sends X-Robots-Tag on every response', () => {
+    const conf = read('.htaccess')
+    expect(conf).toContain('<IfModule mod_headers.c>')
+    expect(conf).toContain('Header always set X-Robots-Tag "noindex, nofollow"')
+  })
+})
+
+// Built by `npm run test:all` with SITE_INDEXING=true into dist-indexing/.
+const indexedDist = join(import.meta.dirname, '..', 'dist-indexing')
+describe.skipIf(!existsSync(join(indexedDist, 'index.html')))('search indexing on (SITE_INDEXING=true build)', () => {
+  const readOn = (p: string) => readFileSync(join(indexedDist, p), 'utf8')
+
+  it('lists the sitemap in robots.txt and still allows crawling', () => {
+    expect(readOn('robots.txt')).toBe('User-agent: *\nAllow: /\n\nSitemap: https://breakfastinthemorning.com/sitemap-index.xml\n')
+  })
+
+  it('has no noindex tag on any page and no .htaccess', () => {
+    for (const f of htmlFiles(indexedDist)) expect(readFileSync(join(indexedDist, f), 'utf8'), f).not.toContain('name="robots"')
+    expect(existsSync(join(indexedDist, '.htaccess'))).toBe(false)
+  })
+
+  it('generates the sitemap on the real domain', () => {
+    expect(readOn('sitemap-index.xml')).toContain('<loc>https://breakfastinthemorning.com/sitemap-0.xml</loc>')
   })
 })

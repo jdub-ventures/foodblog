@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
-    "test:all": "astro build && vitest run"
+    "test:all": "astro build && SITE_INDEXING=true astro build --outDir dist-indexing && vitest run"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

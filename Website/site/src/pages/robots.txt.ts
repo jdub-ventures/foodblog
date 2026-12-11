@@ -1,6 +1,7 @@
 import type {APIRoute} from 'astro'
+import {robotsTxt} from '../lib/indexing'
 
 export const GET: APIRoute = ({site}) =>
-  new Response(`User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap-index.xml', site).href}\n`, {
+  new Response(robotsTxt(site!), {
     headers: {'Content-Type': 'text/plain; charset=utf-8'},
   })

@@ -34,7 +34,7 @@ has the project ID). Without a `.env`, the site uses the sample content.
 | `npm run build` | Builds the static site to `dist/` |
 | `npm run preview` | Serves the built `dist/` |
 | `npm test` | Runs tests (build first) |
-| `npm run test:all` | Builds, then runs all tests |
+| `npm run test:all` | Builds (indexing off into `dist/`, on into `dist-indexing/`), then runs all tests |
 
 Tests cover ingredient scaling and formatting, times, Schema.org JSON-LD,
 recipe page rendering (section order, grouped ingredients, steps, card
@@ -89,19 +89,54 @@ host is chosen (for example Netlify, Vercel, or Cloudflare Pages, all of which
 have free tiers), add a Sanity webhook that calls the host's build hook on
 publish. Not set up yet; needs the project owner's approval.
 
-Before launch, set `SITE_URL` to the real domain (canonical URLs, sitemap).
+The site URL is `https://breakfastinthemorning.com` (the default in
+`site/astro.config.mjs`; `SITE_URL` overrides it). It drives canonical links and
+the sitemap.
+
+## Search engine indexing
+
+The site is kept out of search engines until the owner says otherwise. One
+setting controls this: `SITE_INDEXING`. Indexing is on only when it is exactly
+`true`; unset or anything else means off.
+
+While indexing is off, the build:
+
+- adds `<meta name="robots" content="noindex, nofollow">` to every page;
+- writes `dist/.htaccess`, which makes DreamHost's Apache send
+  `X-Robots-Tag: noindex, nofollow` on every response (pages, images, files);
+- serves a `robots.txt` that allows crawling (so search engines can see the
+  noindex) and does not list the sitemap. The sitemap is still generated.
+
+To turn indexing on:
+
+1. Set `SITE_INDEXING=true` where the build runs (in `site/.env`, or in the
+   shell: `SITE_INDEXING=true npm run build`).
+2. Rebuild. Check that `dist/.htaccess` is gone, `dist/robots.txt` ends with
+   `Sitemap: https://breakfastinthemorning.com/sitemap-index.xml`, and pages have
+   no `name="robots"` tag.
+3. Upload `dist/`. Then delete the old `.htaccess` on the server: an upload
+   does not remove files that are no longer in the build, and dotfiles are
+   easy to miss.
+4. Check the live site:
+   - view a page's source: no `<meta name="robots" ...>`;
+   - `curl -I https://breakfastinthemorning.com/`: no `X-Robots-Tag` header;
+   - `https://breakfastinthemorning.com/robots.txt`: lists the sitemap.
+
+To turn it off again, unset `SITE_INDEXING`, rebuild, and upload (including the
+new `.htaccess`).
 
 ## Site structure
 
 ```
 site/
-  astro.config.mjs        site URL, sitemap
+  astro.config.mjs        site URL, sitemap, .htaccess while indexing is off
   public/images/          placeholder images (replace with real photos via Sanity)
   src/
     data/sample.ts        placeholder content used without Sanity
     lib/content.ts        all content queries (GROQ) and the sample fallback
     lib/recipe.ts         scaling, fractions, times, JSON-LD
     lib/image.ts          responsive image URLs from Sanity's image CDN
+    lib/indexing.ts       SITE_INDEXING switch, robots.txt and .htaccess content
     components/           RecipeCard (interactive), RecipeTile, RichText, ...
     layouts/Base.astro    <head> metadata, header, footer
     pages/                home, recipes index, recipe pages, about, contact
