@@ -24,3 +24,13 @@ anyone: secrets, `.env` files, private notes, or personal details.
 
 Commands run from `Website/site/`: `npm run check`, `npm run test:all`,
 `npm run dev` (http://localhost:4321).
+
+### Pipeline task list
+
+Every pipeline run starts by creating a task list with one item per stage:
+**Build**, **QA**, **Security**, **Pull request**. Mark each stage in
+progress when it starts and done when it passes. When QA or Security sends
+work back, add a **Rework** item (for example "Rework: QA findings") and
+mark it in progress, so the loop is visible. Mark it done when
+website-builder finishes the fix, then re-run QA, and then Security, as in
+the pipeline above.

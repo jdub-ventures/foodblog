@@ -7,7 +7,7 @@ export const siteSettings = defineType({
   type: 'document',
   fields: [
     defineField({name: 'title', title: 'Blog name', type: 'string', initialValue: 'Breakfast In the Morning'}),
-    defineField({name: 'tagline', title: 'Tagline', type: 'string', initialValue: 'what we made after we made it'}),
+    defineField({name: 'tagline', title: 'Tagline', type: 'string', initialValue: 'what we ate after we made it'}),
     defineField({name: 'description', title: 'Default meta description', type: 'text', rows: 2}),
     defineField({name: 'logo', title: 'Logo', type: 'photo'}),
     defineField({name: 'homeIntro', title: 'Home page introduction', type: 'text', rows: 3}),
