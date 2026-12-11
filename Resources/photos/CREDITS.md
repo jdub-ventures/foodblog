@@ -12,6 +12,10 @@ credit under each one.
 | `squash-recipe.jpeg` | Roasted Delicata Squash Pasta | Sara Dubler | Unsplash | `Website/site/public/images/roasted-delicata-squash-pasta.jpg` | Unsplash License: free to use, attribution appreciated |
 | `pexels-cookeat-6671871.jpg` | Harvest Moon Kale Caesar Salad | cookeat | Pexels (photo ID 6671871) | `Website/site/public/images/harvest-moon-kale-caesar-salad.jpg` | Pexels License: free to use, attribution appreciated |
 | `pexels-livilla-latini-1678510737-27850091.jpg` | Overnight Oats with Berries | Livilla Latini | Pexels (photo ID 27850091) | `Website/site/public/images/overnight-oats-berries.jpg` | Pexels License: free to use, attribution appreciated |
-| `pexels-dadanr-18174740.jpg` | Lemon Herb Vinaigrette | dadanr | Pexels (photo ID 18174740) | `Website/site/public/images/lemon-herb-vinaigrette.jpg` | Pexels License: free to use, attribution appreciated |
+| `pexels-ron-lach-10046938.jpg` | Lemon Herb Vinaigrette | Ron Lach | Pexels (photo ID 10046938) | `Website/site/public/images/lemon-herb-vinaigrette.jpg` | Pexels License: free to use, attribution appreciated |
 
 The other photos in this folder are not used on the site yet.
+
+`pexels-dadanr-18174740.jpg` (dadanr, Pexels photo ID 18174740) was the
+Lemon Herb Vinaigrette hero until it was replaced by the Ron Lach photo; it is
+no longer used on the site. The original is kept here unchanged.

@@ -392,7 +392,7 @@ const vinaigrette = stub(
     servings: 4,
     cuisine: 'French',
   },
-  photo('lemon-herb-vinaigrette.jpg', 'A spoon pouring orange dressing over a stacked avocado and seafood salad on mixed lettuce in a white bowl, with cherry tomatoes and a lemon wedge, and halved lemons behind', 'dadanr', 'Pexels'),
+  photo('lemon-herb-vinaigrette.jpg', 'Two cork-stoppered glass cruets of golden oil with herb sprigs inside, beside half a lemon, two garlic cloves and two tomatoes on a wooden board', 'Ron Lach', 'Pexels'),
 )
 
 function summarize(r: Recipe) {

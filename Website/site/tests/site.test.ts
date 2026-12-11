@@ -113,7 +113,7 @@ describe('navigation', () => {
     const credits: Record<string, string> = {
       'roasted-delicata-squash-pasta': 'Sara Dubler / Unsplash',
       'protein-cottage-cheese-pancakes': 'Nicola Barts / Pexels',
-      'lemon-herb-vinaigrette': 'dadanr / Pexels',
+      'lemon-herb-vinaigrette': 'Ron Lach / Pexels',
     }
     for (const [slug, credit] of Object.entries(credits)) {
       const html = read(`recipes/${slug}/index.html`)

@@ -27,7 +27,7 @@ const heroes: Record<string, {file: string; credit: string}> = {
   'roasted-delicata-squash-pasta': {file: 'roasted-delicata-squash-pasta.jpg', credit: 'Sara Dubler / Unsplash'},
   'harvest-moon-kale-caesar-salad': {file: 'harvest-moon-kale-caesar-salad.jpg', credit: 'cookeat / Pexels'},
   'overnight-oats-berries': {file: 'overnight-oats-berries.jpg', credit: 'Livilla Latini / Pexels'},
-  'lemon-herb-vinaigrette': {file: 'lemon-herb-vinaigrette.jpg', credit: 'dadanr / Pexels'},
+  'lemon-herb-vinaigrette': {file: 'lemon-herb-vinaigrette.jpg', credit: 'Ron Lach / Pexels'},
 }
 
 describe('sample recipe hero photos', () => {
@@ -60,4 +60,13 @@ describe('sample recipe hero photos', () => {
       })
     })
   }
+})
+
+describe('lemon herb vinaigrette hero', () => {
+  it('describes the Ron Lach photo, not the old salad photo', () => {
+    const alt = recipes.find((r) => r.slug === 'lemon-herb-vinaigrette')!.heroImage!.alt
+    expect(alt).toMatch(/cruets/)
+    expect(alt).toMatch(/lemon/)
+    expect(alt).not.toMatch(/salad|avocado|seafood/i)
+  })
 })
