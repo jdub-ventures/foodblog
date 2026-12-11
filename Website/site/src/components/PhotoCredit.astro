@@ -1,0 +1,20 @@
+---
+// Small "Photo: Name / Site" line for a photo that carries a credit. Renders nothing otherwise.
+import type {PhotoCredit} from '../lib/types'
+import {safeHttpUrl} from '../lib/url'
+
+interface Props { credit?: PhotoCredit; as?: 'p' | 'figcaption' }
+const {credit, as: Tag = 'p'} = Astro.props
+const label = credit?.name ? [credit.name, credit.site].filter(Boolean).join(' / ') : ''
+const href = safeHttpUrl(credit?.url)
+---
+{label && (
+  <Tag class="photo-credit">
+    Photo: {href ? <a href={href} rel="noopener noreferrer">{label}</a> : label}
+  </Tag>
+)}
+
+<style>
+  .photo-credit { margin: 0.4rem 0 0; font-size: 0.8rem; color: var(--ink-soft); }
+  .photo-credit a { color: inherit; }
+</style>

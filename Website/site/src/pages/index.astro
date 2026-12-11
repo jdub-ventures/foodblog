@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro'
 import Img from '../components/Img.astro'
+import PhotoCredit from '../components/PhotoCredit.astro'
 import RecipeTile from '../components/RecipeTile.astro'
 import {getCategories, getHomeCollections, getRecipes, getSettings} from '../lib/content'
 import {formatMinutes, totalMinutes} from '../lib/recipe'
@@ -36,6 +37,7 @@ const author = settings.aboutAuthor
           <h3>{lead.title}</h3>
           <p class="muted">{lead.description}</p>
           {totalMinutes(lead) && <p class="muted small">⏱ {formatMinutes(totalMinutes(lead))}</p>}
+          <PhotoCredit credit={lead.heroImage.credit} />
         </div>
       </a>
       {moreFeatured.length > 0 && <div class="grid">{moreFeatured.map((r) => <RecipeTile recipe={r} />)}</div>}

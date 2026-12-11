@@ -109,6 +109,21 @@ describe('navigation', () => {
     expect(read('recipes/harvest-moon-kale-caesar-salad/index.html')).toContain('Renee Byrd, Will Frolic for Food')
   })
 
+  it('credits the hero photo under the image on each recipe page', () => {
+    const credits: Record<string, string> = {
+      'roasted-delicata-squash-pasta': 'Sara Dubler / Unsplash',
+      'protein-cottage-cheese-pancakes': 'Nicola Barts / Pexels',
+      'lemon-herb-vinaigrette': 'dadanr / Pexels',
+    }
+    for (const [slug, credit] of Object.entries(credits)) {
+      const html = read(`recipes/${slug}/index.html`)
+      const hero = html.split('<figure class="hero')[1]?.split('</figure>')[0]
+      expect(hero, slug).toBeDefined()
+      expect(hero).toMatch(new RegExp(`<figcaption class="photo-credit[^"]*"[^>]*>\\s*Photo: ${credit}\\s*</figcaption>`))
+      expect(hero).not.toMatch(/alt="[^"]*placeholder/i)
+    }
+  })
+
   it('shows the tagline on the home page and in the footer of every page', () => {
     const tagline = 'what we made after we made it'
     const home = read('index.html')
