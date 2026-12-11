@@ -1,5 +1,12 @@
 // Shapes returned by src/lib/content.ts, whether from Sanity or the sample data.
 
+/** Who took a photo and where it came from, e.g. Pexels or Unsplash. */
+export interface PhotoCredit {
+  name: string
+  site?: string
+  url?: string
+}
+
 export interface Photo {
   /** Direct URL (sample content). */
   src?: string
@@ -9,6 +16,8 @@ export interface Photo {
   crop?: unknown
   alt: string
   caption?: string
+  /** Optional photographer credit, shown under the hero. */
+  credit?: PhotoCredit
   width?: number
   height?: number
 }

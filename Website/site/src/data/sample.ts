@@ -1,8 +1,11 @@
 // SAMPLE CONTENT used until Sanity is connected (and by the tests).
 // Everything here is placeholder: no real author, story, or tested nutrition.
-import type {Author, Category, Collection, Recipe, SiteSettings} from '../lib/types'
+import type {Author, Category, Collection, Photo, Recipe, SiteSettings} from '../lib/types'
 
 const p = (n: number, alt: string) => ({src: `/images/placeholder-${n}.svg`, alt, width: 1600, height: 1067})
+/** Real hero photo in public/images/ (1600×1067). Originals and licences: Resources/photos/CREDITS.md. */
+const photo = (file: string, alt: string, name: string, site: 'Pexels' | 'Unsplash') =>
+  ({src: `/images/${file}`, alt, width: 1600, height: 1067, credit: {name, site}})
 const para = (text: string, key: string) => ({
   _type: 'block',
   _key: key,
@@ -49,7 +52,7 @@ export const pasta: Recipe = {
   author,
   source: {author: 'Karen Tedesco', name: 'Familystyle Food', url: 'https://familystylefood.com/rigatoni-and-roasted-delicata-squash/'},
   publishedAt: '2026-12-04T12:00:00Z',
-  heroImage: p(1, 'Placeholder for a pan of rigatoni with roasted delicata squash and greens'),
+  heroImage: photo('roasted-delicata-squash-pasta.jpg', 'Raw sticks and crescent slices of peeled orange squash scattered with rosemary sprigs on a parchment-lined baking tray', 'Sara Dubler', 'Unsplash'),
   gallery: [p(3, 'Placeholder for sliced delicata squash on a baking sheet')],
   ...story(),
   ingredientNotes: [
@@ -124,7 +127,7 @@ export const kale: Recipe = {
   author,
   source: {author: 'Renee Byrd', name: 'Will Frolic for Food', url: 'https://www.willfrolicforfood.com/blog/kale-caesar-salad-creamy-maple-mustard-dressing'},
   publishedAt: '2026-12-03T12:00:00Z',
-  heroImage: p(4, 'Placeholder for a bowl of kale salad with squash, apple, and pecans'),
+  heroImage: photo('harvest-moon-kale-caesar-salad.jpg', 'Overhead view of a white bowl of kale salad with spiral pasta, strawberries, almonds and sliced scallions in a creamy dressing, beside a bunch of curly kale on a dark surface', 'cookeat', 'Pexels'),
   ...story(),
   ingredientNotes: [
     para('Kale: any variety works. Massaging it with lemon and oil softens the leaves so they’re pleasant to eat raw.', 'n1'),
@@ -212,7 +215,7 @@ export const bread: Recipe = {
   author,
   source: {author: 'Lauren Allen', name: 'Tastes Better From Scratch', url: 'https://tastesbetterfromscratch.com/bread-recipe/'},
   publishedAt: '2026-12-04T15:00:00Z',
-  heroImage: p(3, 'Placeholder for two loaves of homemade white bread'),
+  heroImage: photo('easy-homemade-bread.jpg', 'A crusty, flour-dusted loaf of bread with a cracked golden top on a blue and white checked tea towel on a wooden table', 'Jørgen Håland', 'Unsplash'),
   ...story(),
   ingredientNotes: [
     para('Water: it should feel warm, not hot, about 105 to 115°F. Too hot and it can kill the yeast.', 'n1'),
@@ -281,7 +284,7 @@ export const pancakes: Recipe = {
   author,
   source: {author: 'Taralynn McNitt', name: 'Simply Taralynn', url: 'https://simplytaralynn.com/2026/06/28/protein-cottage-cheese-pancakes-20g-protein-per-pancake/'},
   publishedAt: '2026-12-04T14:00:00Z',
-  heroImage: p(2, 'Placeholder for a stack of protein cottage cheese pancakes with berries'),
+  heroImage: photo('protein-cottage-cheese-pancakes.jpg', 'A tall stack of small pancakes topped with a blackberry and drizzled honey, with blackberries and raspberries on a wooden plate', 'Nicola Barts', 'Pexels'),
   ...story(),
   ingredientNotes: [
     para('Oats: old-fashioned rolled oats, blended into flour. Use certified gluten-free oats if you need the pancakes gluten-free.', 'n1'),
@@ -330,10 +333,10 @@ export const pancakes: Recipe = {
 }
 
 // Short placeholder recipes so the index, filters and related recipes have something to show.
-function stub(r: Partial<Recipe> & Pick<Recipe, 'title' | 'slug' | 'description'>, img: number): Recipe {
+function stub(r: Partial<Recipe> & Pick<Recipe, 'title' | 'slug' | 'description'>, heroImage: Photo): Recipe {
   return {
     author,
-    heroImage: p(img, `Placeholder photo for ${r.title}`),
+    heroImage,
     ...story(),
     servings: 2,
     ingredientGroups: [],
@@ -364,7 +367,7 @@ const oats = stub(
     steps: [{text: 'Stir the oats and milk together in a jar, cover, and refrigerate overnight.'}, {text: 'Top with berries before serving.'}],
     servings: 1,
   },
-  2,
+  photo('overnight-oats-berries.jpg', 'A white ramekin of overnight oats with flax and chia seeds, topped with a raspberry and blackberries, on a wooden board scattered with rolled oats, with a glass of milk behind', 'Livilla Latini', 'Pexels'),
 )
 
 const vinaigrette = stub(
@@ -389,7 +392,7 @@ const vinaigrette = stub(
     servings: 4,
     cuisine: 'French',
   },
-  5,
+  photo('lemon-herb-vinaigrette.jpg', 'Two cork-stoppered glass cruets of golden oil with herb sprigs inside, beside half a lemon, two garlic cloves and two tomatoes on a wooden board', 'Ron Lach', 'Pexels'),
 )
 
 function summarize(r: Recipe) {

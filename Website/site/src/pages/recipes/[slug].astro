@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro'
 import Breadcrumbs from '../../components/Breadcrumbs.astro'
 import Img from '../../components/Img.astro'
+import PhotoCredit from '../../components/PhotoCredit.astro'
 import RichText from '../../components/RichText.astro'
 import RecipeCard from '../../components/RecipeCard.astro'
 import RecipeTile from '../../components/RecipeTile.astro'
@@ -63,7 +64,10 @@ const primaryCategory = r.categories?.[0]
 
       {hasBlocks(r.storyAbove) && <div class="prose lead story-above"><RichText value={r.storyAbove} /></div>}
 
-      <div class="hero"><Img photo={r.heroImage} eager sizes="(min-width: 1100px) 760px, 100vw" /></div>
+      <figure class="hero">
+        <Img photo={r.heroImage} eager sizes="(min-width: 1100px) 760px, 100vw" />
+        <PhotoCredit credit={r.heroImage.credit} as="figcaption" />
+      </figure>
 
       {hasBlocks(r.intro) && <div class="prose lead story-below"><RichText value={r.intro} /></div>}
 
@@ -136,7 +140,7 @@ const primaryCategory = r.categories?.[0]
   .source-credit { margin-bottom: 1.5rem; font-size: 0.95rem; }
   .post-meta:last-child { margin-bottom: 1.5rem; }
   .hero { margin: 1.5rem 0 2rem; }
-  .hero :global(img) { border-radius: var(--radius); width: 100%; }
+  .hero :global(img) { border-radius: var(--radius); width: 100%; display: block; }
   .lead { font-size: 1.125rem; }
   .jump { margin: 0.5rem 0 1.5rem; }
   .toc { background: var(--surface-alt); border-radius: var(--radius); padding: 1.1rem 1.4rem; margin: 2rem 0; }
