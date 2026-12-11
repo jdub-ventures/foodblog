@@ -1,9 +1,10 @@
 @AGENTS.md
 
-## How work flows (phase 1 agent team)
+## The delivery pipeline (phase 1 agent team)
 
-The main Claude Code session is the lead. For any change to the site or
-studio, it runs the team in this order:
+The main Claude Code session is the lead. "Send it through the delivery
+pipeline" (or "the pipeline") means: run the full flow below. Every change to
+the site or studio goes through it, in this order:
 
 1. **website-builder** makes the change and its test.
 2. **qa-engineer** checks it. On Fail, send the report back to
