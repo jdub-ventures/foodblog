@@ -156,9 +156,12 @@ What it does, stopping at the first problem:
    must send `X-Robots-Tag: noindex`; when `SITE_INDEXING=true` it must not
    send noindex. If not, it exits with an error.
 
-**`.well-known/` is kept.** `--delete` removes server files that are not in
-the build. The script excludes `.well-known/` so it never deletes that folder,
-which DreamHost can use for HTTPS certificate (Let's Encrypt) checks. Anything
+**`.well-known/` and `.dh-diag` are kept.** `--delete` removes server files
+that are not in the build. The script excludes `.well-known/` so it never
+deletes that folder, which DreamHost can use for HTTPS certificate (Let's
+Encrypt) checks, and excludes DreamHost's `.dh-diag` file in the site folder
+(`--exclude=/.dh-diag`, matched only at the top of the site folder) so it is
+neither deleted nor uploaded. Anything
 else you put in the site folder by hand will be deleted on the next deploy.
 
 **Never uploaded.** rsync runs with `-rtvz` rather than `-a`. Because `-l` is
