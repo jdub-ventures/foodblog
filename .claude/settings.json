@@ -3,13 +3,26 @@
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.local)",
+      "Read(**/.env.production)",
+      "Read(**/.env.production.local)",
+      "Read(**/.deploy.env)",
+      "Edit(**/.env)",
+      "Edit(**/.deploy.env)",
+      "Write(**/.env)",
+      "Write(**/.deploy.env)",
       "Bash(git push origin main:*)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
       "Bash(git merge:*)",
       "Bash(npm run deploy:*)",
       "Bash(npx sanity deploy:*)",
-      "Bash(sanity deploy:*)"
+      "Bash(sanity deploy:*)",
+      "Bash(scripts/deploy.sh:*)",
+      "Bash(./scripts/deploy.sh:*)",
+      "Bash(bash scripts/deploy.sh:*)",
+      "Bash(rsync:*)",
+      "Bash(ssh:*)",
+      "Bash(scp:*)"
     ]
   }
 }
