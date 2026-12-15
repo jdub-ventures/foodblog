@@ -84,10 +84,97 @@ roles up automatically.
 
 ## Publishing to the live site
 
-The site is static, so it must be rebuilt after the editor publishes. When a
-host is chosen (for example Netlify, Vercel, or Cloudflare Pages, all of which
-have free tiers), add a Sanity webhook that calls the host's build hook on
-publish. Not set up yet; needs the project owner's approval.
+The site is hosted on DreamHost as plain static files. The project owner
+deploys from their Mac with `scripts/deploy.sh`, which builds, tests, and
+copies `site/dist/` to the server with `rsync` over SSH. Agents never deploy.
+
+### First-time setup (once per Mac)
+
+1. **Node.** Install nvm, then run `nvm install` and `nvm use` in the project
+   folder (it reads `.nvmrc`).
+2. **rsync and curl.** Both come with macOS; nothing to install.
+3. **SSH key.** In the DreamHost panel, make sure the site's user has SSH
+   (shell) access. Then, if you don't have a key yet, create one and copy it to
+   the server:
+
+   ```sh
+   ssh-keygen -t ed25519            # accept the default file; set a passphrase
+   ssh-copy-id YOUR_USER@YOUR_SERVER
+   ssh YOUR_USER@YOUR_SERVER        # should log in without asking for the password
+   ```
+
+   Find your user and server name in the DreamHost panel. Don't write them
+   anywhere in the repository.
+4. **Deploy settings.** In the repository root:
+
+   ```sh
+   cp .deploy.env.example .deploy.env
+   ```
+
+   Fill in `DEPLOY_SSH_USER`, `DEPLOY_SSH_HOST`, and `DEPLOY_REMOTE_PATH` (the
+   site's web directory on the server, for example `~/breakfastinthemorning.com`).
+   Optional: `DEPLOY_SSH_PORT`, and `DEPLOY_SITE_URL` (defaults to
+   `https://breakfastinthemorning.com`). `.deploy.env` is gitignored; never
+   commit it. The script reads it as plain `KEY=VALUE` lines and does not run it.
+
+### Deploying
+
+From the repository root:
+
+```sh
+git checkout main && git pull
+scripts/deploy.sh
+```
+
+What it does, stopping at the first problem:
+
+1. Reads `.deploy.env` and checks the values. Because the upload deletes
+   server files that are not in the build, the remote path must be the site's
+   own folder: its last folder name must be the hostname from
+   `DEPLOY_SITE_URL` (DreamHost's layout, for example
+   `~/breakfastinthemorning.com` or `/home/<user>/breakfastinthemorning.com`;
+   compared ignoring case). It also refuses a path that is empty, `~`, the
+   `~/example.com` placeholder, contains `..`, is not absolute (`/home/...`) or
+   home-relative (`~/...`), is absolute with fewer than three folders, or has a
+   folder name that does not start with a letter or digit (such as `.ssh`).
+2. Checks that you are on `main`, the working tree is clean (no uncommitted
+   or untracked files), and `main` matches `origin/main` after a `git fetch`.
+   It also refuses if `site/public/` contains any gitignored or untracked
+   files (such as a stray `.env`), because Astro copies `public/` into the
+   build and they would be published. It lists them so you can remove them.
+3. In `site/`: `npm ci`, `npm run check`, `npm run test:all`.
+4. Checks that `site/dist/index.html` exists and, while indexing is off, that
+   `site/dist/.htaccess` exists (it is what sends the noindex header).
+5. Shows `rsync --dry-run --delete` of `site/dist/` to the server: the files
+   that would be uploaded and the ones that would be deleted.
+6. Asks you to confirm. Type `yes` (or `y`) to upload; anything else stops.
+7. Uploads with `rsync --delete`, so the server folder matches `site/dist/`
+   exactly. Only `site/dist/` is uploaded; `site/dist-indexing/` is a test
+   build and stays on your Mac.
+8. Checks with `curl` that the `DEPLOY_SITE_URL` home page (default
+   `https://breakfastinthemorning.com/`) returns 200. While indexing is off it
+   must send `X-Robots-Tag: noindex`; when `SITE_INDEXING=true` it must not
+   send noindex. If not, it exits with an error.
+
+**`.well-known/` is kept.** `--delete` removes server files that are not in
+the build. The script excludes `.well-known/` so it never deletes that folder,
+which DreamHost can use for HTTPS certificate (Let's Encrypt) checks. Anything
+else you put in the site folder by hand will be deleted on the next deploy.
+
+**Never uploaded.** rsync runs with `-rtvz` rather than `-a`. Because `-l` is
+not used, symlinks are skipped (never copied); without `-p`, `-o` and `-g`, new
+files get the server's default permissions and ownership. These flags work with
+macOS's stock rsync 2.6.9 and openrsync. It also excludes `.env*`, `.DS_Store`, and `*.map` (source maps), so those are not
+copied even if they end up in `site/dist/`. Files with those names already on
+the server are also left alone by `--delete`.
+
+`scripts/deploy.sh --help` prints a summary.
+
+### Republishing after an edit in Sanity
+
+DreamHost static hosting has no build hook, so a Sanity webhook cannot rebuild
+the site. After the editor publishes in the Studio, the owner runs
+`scripts/deploy.sh` again to rebuild and upload.
 
 The site URL is `https://breakfastinthemorning.com` (the default in
 `site/astro.config.mjs`; `SITE_URL` overrides it). It drives canonical links and
@@ -114,16 +201,18 @@ To turn indexing on:
 2. Rebuild. Check that `dist/.htaccess` is gone, `dist/robots.txt` ends with
    `Sitemap: https://breakfastinthemorning.com/sitemap-index.xml`, and pages have
    no `name="robots"` tag.
-3. Upload `dist/`. Then delete the old `.htaccess` on the server: an upload
-   does not remove files that are no longer in the build, and dotfiles are
-   easy to miss.
+3. Deploy with `scripts/deploy.sh` (with `SITE_INDEXING=true` set as in
+   step 1). Its `--delete` removes the old `.htaccess` from the server. Its
+   post-deploy check then expects **no** `X-Robots-Tag: noindex` header, and
+   fails if the server still sends one.
 4. Check the live site:
    - view a page's source: no `<meta name="robots" ...>`;
    - `curl -I https://breakfastinthemorning.com/`: no `X-Robots-Tag` header;
    - `https://breakfastinthemorning.com/robots.txt`: lists the sitemap.
 
-To turn it off again, unset `SITE_INDEXING`, rebuild, and upload (including the
-new `.htaccess`).
+To turn it off again, unset `SITE_INDEXING` and deploy. The script then
+requires `dist/.htaccess` and checks that the live site sends the noindex
+header.
 
 ## Site structure
 

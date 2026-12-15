@@ -6,7 +6,8 @@ The main Claude Code session is the lead. "Send it through the delivery
 pipeline" (or "the pipeline") means: run the full flow below. Every change to
 the site or studio goes through it, in this order:
 
-1. **website-builder** makes the change and its test.
+1. **website-builder** makes the change and its test (**devops-engineer**
+   instead, for changes to `scripts/` and deploy tooling).
 2. **qa-engineer** checks it. On Fail, send the report back to
    website-builder and repeat.
 3. **security-engineer** reviews it. On Findings, send them back to

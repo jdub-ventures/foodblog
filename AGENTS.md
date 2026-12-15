@@ -39,10 +39,13 @@ Director.
 | Website Builder | `Agents/website-builder/` | Build and maintain the food blog website and recipe framework (the team's developer) |
 | QA Engineer | `Agents/qa-engineer/` | Check every change: type check, tests, diff review, affected pages |
 | Security Engineer | `Agents/security-engineer/` | Review every change for secrets, unsafe rendering, personal data, risky packages |
+| DevOps Engineer | `Agents/devops-engineer/` | Build and maintain build and deploy tooling (`scripts/deploy.sh`); never deploys |
 
 Changes flow Website Builder → QA Engineer → Security Engineer → the user,
-who reviews and merges. Claude Code runs these roles as subagents defined in
-`.claude/agents/`; see `CLAUDE.md`.
+who reviews and merges. The DevOps Engineer builds deploy tooling; its changes
+go through QA and Security in the same way. The user runs every deploy.
+Claude Code runs these roles as subagents defined in `.claude/agents/`; see
+`CLAUDE.md`.
 
 When adding an agent, create `Agents/<agent-name>/AGENT.md` and add it to this
 table and to `README.md`.

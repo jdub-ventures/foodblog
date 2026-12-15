@@ -7,3 +7,4 @@ dist-indexing/
 .env.*
 !.env.example
 .DS_Store
+.deploy.env
