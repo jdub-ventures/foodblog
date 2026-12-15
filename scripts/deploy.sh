@@ -21,8 +21,8 @@ Builds, tests and uploads the site to DreamHost. Steps:
      main matches origin/main.
   3. In Website/site: npm ci, npm run check, npm run test:all.
   4. Shows an rsync --dry-run --delete of Website/site/dist/ to the server and
-     asks you to confirm, then uploads. The server's .well-known/ folder is
-     never deleted.
+     asks you to confirm, then uploads. The server's .well-known/ folder and
+     DreamHost's .dh-diag file are never deleted.
   5. Checks with curl that the home page returns 200 over HTTPS and (while
      SITE_INDEXING is not "true") sends X-Robots-Tag: noindex.
 Remote path rule: DEPLOY_REMOTE_PATH's last folder must be the site's hostname
@@ -197,14 +197,16 @@ dest="$DEPLOY_SSH_USER@$DEPLOY_SSH_HOST:$remote/"
 # -rtvz rather than -a: no -l, so symlinks are never copied (skipped); no -p,
 # so new files get the server's default permissions; no -o/-g (shared
 # hosting). These flags work with macOS's rsync 2.6.9 and openrsync too.
-# The excludes keep env files, macOS metadata and source maps off the server
-# even if they end up in dist/.
-rsync_opts=(-rtvz --delete --exclude=.well-known/ '--exclude=.env*' --exclude=.DS_Store '--exclude=*.map' -e "$ssh_cmd")
+# .well-known/ and /.dh-diag (a DreamHost file, anchored to the site root)
+# are excluded so --delete never removes them. The other excludes keep env
+# files, macOS metadata and source maps off the server even if they end up in
+# dist/.
+rsync_opts=(-rtvz --delete --exclude=.well-known/ --exclude=/.dh-diag '--exclude=.env*' --exclude=.DS_Store '--exclude=*.map' -e "$ssh_cmd")
 
 step "Dry run: what would change on the server (nothing is uploaded yet)"
 rsync "${rsync_opts[@]}" --dry-run "$src" "$dest" || die "rsync dry run failed"
 
-printf '\nUpload %s to %s and delete server files not in the build (except .well-known/)? Type yes to continue: ' "$src" "$DEPLOY_REMOTE_PATH"
+printf '\nUpload %s to %s and delete server files not in the build (except .well-known/ and .dh-diag)? Type yes to continue: ' "$src" "$DEPLOY_REMOTE_PATH"
 answer=''
 read -r answer || true
 answer=$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')

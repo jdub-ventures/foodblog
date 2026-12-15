@@ -79,6 +79,7 @@ describe('scripts/deploy.sh', () => {
     expect(r.stdout).toContain('Usage: scripts/deploy.sh')
     expect(r.stdout).toContain('last folder must be the site\'s hostname')
     expect(r.stdout).toContain('Website/site/public/ has ignored or untracked files')
+    expect(r.stdout).toContain(".dh-diag file are never deleted")
   })
 
   it('disables globbing and never passes symlink-copying or --no-OPTION flags to rsync', () => {
@@ -226,16 +227,17 @@ describe('scripts/deploy.sh', () => {
     expect(r.calls).not.toContain('curl')
   })
 
-  it('uploads only dist/ with --delete, keeps .well-known/, and checks the live headers', () => {
+  it('uploads only dist/ with --delete, keeps .well-known/ and .dh-diag, and checks the live headers', () => {
     writeFileSync(join(repo, '.deploy.env'), `${goodEnv}DEPLOY_SSH_PORT=2222\n`)
     writeDist()
     const r = run({input: 'yes\n'})
     expect(r.out).toContain('OK: HTTP 200 and X-Robots-Tag: noindex')
+    expect(r.out).toContain('(except .well-known/ and .dh-diag)?')
     expect(r.status).toBe(0)
     const rsyncCalls = r.calls.split('\n').filter((l) => l.startsWith('rsync'))
     expect(rsyncCalls).toEqual([
-      'rsync -rtvz --delete --exclude=.well-known/ --exclude=.env* --exclude=.DS_Store --exclude=*.map -e ssh -p 2222 --dry-run Website/site/dist/ tester@host.invalid:breakfastinthemorning.com/',
-      'rsync -rtvz --delete --exclude=.well-known/ --exclude=.env* --exclude=.DS_Store --exclude=*.map -e ssh -p 2222 Website/site/dist/ tester@host.invalid:breakfastinthemorning.com/',
+      'rsync -rtvz --delete --exclude=.well-known/ --exclude=/.dh-diag --exclude=.env* --exclude=.DS_Store --exclude=*.map -e ssh -p 2222 --dry-run Website/site/dist/ tester@host.invalid:breakfastinthemorning.com/',
+      'rsync -rtvz --delete --exclude=.well-known/ --exclude=/.dh-diag --exclude=.env* --exclude=.DS_Store --exclude=*.map -e ssh -p 2222 Website/site/dist/ tester@host.invalid:breakfastinthemorning.com/',
     ])
     expect(r.calls).not.toContain('dist-indexing')
     expect(r.calls).toContain('curl -sSI --max-time 30 https://breakfastinthemorning.com/')
